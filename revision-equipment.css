@@ -21,11 +21,6 @@ body.reference-redesign .unit-included h3{font:700 clamp(25px,2.7vw,34px)/1.2 va
 #bathroom-catalogs .bathroom-catalog h4{font:700 23px/1.35 var(--sans);letter-spacing:-.015em;margin:12px 0 20px}
 #bathroom-catalogs .bathroom-catalog-ground{grid-column:auto}
 #bathroom-catalogs .bathroom-direct-link{margin-top:20px;width:100%}
-.bathroom-product-list{margin:18px 0 0;padding:0;display:grid;gap:0}
-.bathroom-product-list>div{display:grid;grid-template-columns:minmax(90px,.38fr) minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line,#d5d5cb);min-width:0}
-.bathroom-product-list dt{font:650 13px/1.6 var(--sans);overflow-wrap:anywhere}
-.bathroom-product-list dd{margin:0;font:400 15px/1.6 var(--sans);overflow-wrap:anywhere}
-.bathroom-product-list dd small{display:block;margin-top:4px;font:400 13px/1.55 var(--sans);color:var(--muted,#536370)}
 .unit-included .unit-bathroom{padding:22px}
 .unit-included .bathroom-direct-link{margin-top:18px}
 .unit-included .excluded-box h4{font-size:18px;margin-bottom:8px}
@@ -35,8 +30,6 @@ body.reference-redesign .unit-included h3{font:700 clamp(25px,2.7vw,34px)/1.2 va
 @media(max-width:900px){#bathroom-catalogs{grid-template-columns:minmax(0,1fr)}#bathroom-catalogs .bathroom-catalog-ground{grid-column:auto}}
 @media(max-width:700px){
  .bathroom-direct-link,.equipment-document-link{font-size:14px}
- .bathroom-product-list>div{grid-template-columns:minmax(82px,.33fr) minmax(0,1fr);gap:10px}
- .bathroom-product-list dd{font-size:14px}
  #bathroom-catalogs .bathroom-catalog>div,.unit-included .unit-bathroom{padding:18px}
  #bathroom-catalogs .bathroom-catalog h4{font-size:21px}
  body.reference-redesign #standard-items h3{font-size:21px}
@@ -76,21 +69,10 @@ body.dr-brand .equipment-copy h3 { margin: 0 0 16px; font: 600 clamp(21px, 2.2vw
 .equipment-spec a:not(.bathroom-direct-link) { text-decoration: underline; text-underline-offset: .18em; }
 .bathroom-library { margin-top: 24px; }
 .bathroom-library h4 { margin: 0 0 8px; font: 600 18px/1.35 var(--sans); }
+.bathroom-library > p { margin: 0 0 4px; font-size: clamp(15px, 1.05vw, 17px); line-height: 1.5; }
 .equipment-copy #bathroom-catalogs { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; }
-.bathroom-option { display: grid; grid-template-columns: minmax(4.2em,1fr) auto; align-items: center; gap: 0 14px; padding: 8px 0; border-top: 1px solid var(--dr-line); }
-.bathroom-option:last-child { border-bottom: 1px solid var(--dr-line); }
-.bathroom-option h5 { margin: 0; font: 600 17px/1.25 var(--sans); }
-.bathroom-option[aria-current] h5 { color: var(--dr-red); }
-.bathroom-option a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; line-height: 1.35; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .bathroom-pdf { scroll-margin-top: calc(var(--header-height,88px) + 22px); }
-.bathroom-options > .equipment-pdf-links { margin-bottom: 14px; }
-.bathroom-products { grid-column: 1 / -1; }
-.equipment-copy .bathroom-products summary { justify-content: flex-start; font-size: 13px; font-weight: 500; min-height: 40px; padding-block: 4px; }
 .unit-specific-catalog { margin-block: 12px 0; }
-@media (max-width: 400px) {
-  .bathroom-option { column-gap: 8px; }
-  .bathroom-option a { font-size: 13px; }
-}
 @media (max-width: 760px) {
   #vybaveni .section-heading { display: grid; gap: 8px; }
   .equipment-row, .equipment-row-reverse { grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "copy"; gap: 18px; }

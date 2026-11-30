@@ -26,10 +26,6 @@
     if (!id || Number(unit.id) === 51) return null;
     return `tour.html?byt=${id}&jednotka=${Number(unit.id)}&podlazi=${Number(unit.floor)}#walkthrough`;
   }
-  function productsHTML(bathroom) {
-    if (!bathroom) return '';
-    return `<dl class="bathroom-product-list">${(bathroom.products || []).map(product=>`<div><dt>${esc(product.code)}</dt><dd>${esc(product.title)}${product.specification ? `<small>${esc(product.specification)}</small>` : ''}</dd></div>`).join('')}${bathroom.tiles ? `<div><dt>${esc(bathroom.tiles.code)}</dt><dd>${esc(bathroom.tiles.title)}</dd></div>` : ''}</dl>`;
-  }
   function areasHTML(unit) {
     const details = get(unit);
     return `<div><dt>Balkon</dt><dd>${featureArea(details.balconyArea, 'balcony')}</dd></div><div><dt>Sklep</dt><dd>${featureArea(details.cellarArea, 'cellar')}</dd></div>`;
@@ -74,13 +70,6 @@
   renderStandards('#standard-bath-items', ['bathroom', 'toilet']);
 
   const catalogs = document.getElementById('bathroom-catalogs');
-  if (catalogs) {
-    for (const card of catalogs.querySelectorAll('article[data-bathroom-type]')) {
-      const bathroom = data.bathroomCatalogs[card.dataset.bathroomType];
-      if (!bathroom) continue;
-      card.insertAdjacentHTML('beforeend', `<details class="bathroom-products"><summary>Seznam vybavení<span class="sr-only"> ${esc(bathroom.label)}</span></summary><div class="equipment-spec"><p>${esc(bathroom.referenceType)}</p>${productsHTML(bathroom)}</div></details>`);
-    }
-  }
   function showCatalogForUnit(id) {
     const bathroom = data.units[String(id)]?.bathroom;
     for (const card of catalogs?.querySelectorAll('[data-bathroom-type]') || []) {

@@ -218,7 +218,8 @@ body.dr-brand #map-unit-card {
 .buyer-team-card + .buyer-team-card { border-left: 1px solid var(--line); }
 .buyer-team-media { width: 100%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; overflow: hidden; }
 .buyer-team-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
-.buyer-team-media .buyer-team-sales-photo { object-position: center 22%; }
+.buyer-team-portrait { border: 1px solid var(--dr-line); background: white; }
+.buyer-team-portrait .buyer-team-sales-photo { object-position: center 8%; transform: scale(1.45); transform-origin: 50% 18%; }
 .buyer-team-symbol { background: #f6f1f2; color: var(--dr-red); }
 .buyer-team-symbol svg { width: 65%; height: 65%; }
 .buyer-team-symbol img { object-fit: contain; }

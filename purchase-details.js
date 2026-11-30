@@ -75,7 +75,7 @@
 
   const catalogs = document.getElementById('bathroom-catalogs');
   if (catalogs) {
-    for (const card of catalogs.querySelectorAll('[data-bathroom-type]')) {
+    for (const card of catalogs.querySelectorAll('article[data-bathroom-type]')) {
       const bathroom = data.bathroomCatalogs[card.dataset.bathroomType];
       if (!bathroom) continue;
       card.insertAdjacentHTML('beforeend', `<details class="bathroom-products"><summary>Seznam vybavení<span class="sr-only"> ${esc(bathroom.label)}</span></summary><div class="equipment-spec"><p>${esc(bathroom.referenceType)}</p>${productsHTML(bathroom)}</div></details>`);
@@ -100,7 +100,7 @@
   }
   function revealLinkedEquipment() {
     const target = document.getElementById(location.hash.slice(1));
-    if (target?.matches('#vybaveni details, .bathroom-option, #bathroom-51')) {
+    if (target?.matches('#vybaveni details, .bathroom-pdf, #bathroom-51')) {
       if (target.id === 'bathroom-51') target.hidden = false;
       revealEquipment(target);
       requestAnimationFrame(() => target.scrollIntoView({block:'start'}));
@@ -127,7 +127,11 @@
     event.preventDefault();
     revealEquipment(section);
     document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
-    requestAnimationFrame(()=>{ section.tabIndex=-1; section.focus({preventScroll:true}); section.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}); });
+    requestAnimationFrame(()=>{
+      if (section.tabIndex < 0) section.tabIndex = -1;
+      section.focus({preventScroll:true});
+      section.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    });
     history.pushState(null,'',`#${section.id}`);
   });
 })();

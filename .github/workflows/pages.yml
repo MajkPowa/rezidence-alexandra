@@ -18,12 +18,27 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # To reopen, set the repository variable to "live" and run this workflow.
+      SITE_MODE: ${{ vars.ALEXANDRA_SITE_MODE || 'maintenance' }}
     outputs:
       pages_artifact: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - name: Check out website
         uses: actions/checkout@v4
+      - name: Prepare maintenance website
+        if: env.SITE_MODE != 'live'
+        shell: bash
+        run: |
+          site="$RUNNER_TEMP/alexandra-pages"
+          mkdir "$site"
+          git ls-files -z -- '*.html' '*.htm' ':(exclude).github/**' |
+            while IFS= read -r -d '' page; do
+              install -D -m 0644 .github/maintenance.html "$site/$page"
+            done
+          install -m 0644 .github/maintenance.html "$site/404.html"
       - name: Prepare active website
+        if: env.SITE_MODE == 'live'
         run: |
           mkdir -p "$RUNNER_TEMP/alexandra-pages"
           rsync -a \
@@ -35,6 +50,7 @@ jobs:
             --exclude='assets/journey-rooms-20261027/' \
             ./ "$RUNNER_TEMP/alexandra-pages/"
       - name: Apply project measurement and inquiry settings
+        if: env.SITE_MODE == 'live'
         env:
           GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID }}
           GA4_CLIENT_MEASUREMENT_ID: ${{ vars.GA4_CLIENT_MEASUREMENT_ID }}

@@ -1,4 +1,4 @@
-import { firebaseConfig } from './config.js';
+import { firebaseConfig } from './config.js?v=auth20261202';
 import {
   initializeApp, initializeAuth, browserSessionPersistence, onAuthStateChanged,
   signInWithEmailAndPassword, sendPasswordResetEmail, signOut,

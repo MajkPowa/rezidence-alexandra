@@ -49,13 +49,14 @@ jobs:
             --exclude='assets/journey-sharp-20261026/' \
             --exclude='assets/journey-rooms-20261027/' \
             ./ "$RUNNER_TEMP/alexandra-pages/"
-      - name: Apply project measurement and inquiry settings
+      - name: Apply project settings to the active website
         if: env.SITE_MODE == 'live'
         env:
           GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID }}
           GA4_CLIENT_MEASUREMENT_ID: ${{ vars.GA4_CLIENT_MEASUREMENT_ID }}
           META_PIXEL_ID: ${{ vars.META_PIXEL_ID }}
           FORPSI_INQUIRY_URL: ${{ vars.FORPSI_INQUIRY_URL }}
+          FIREBASE_AUTH_WEB_KEY: ${{ secrets.FIREBASE_AUTH_WEB_KEY }}
         run: python3 .github/configure_site.py "$RUNNER_TEMP/alexandra-pages"
       - name: Configure Pages
         uses: actions/configure-pages@v5

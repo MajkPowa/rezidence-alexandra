@@ -264,10 +264,14 @@ $('logout').onclick = async () => {
   try { await api.logout(); } catch { toast('Odhlášení se nezdařilo. Zkuste to znovu.'); }
 };
 $('boot-retry').onclick = () => { if (api && user) void sessionChanged(user); else location.reload(); };
-try {
-  api = await import('./service.js');
-  api.watchSession(sessionChanged);
-} catch {
-  $('boot-text').textContent = 'Přihlášení se nepodařilo načíst.';
-  $('boot-retry').hidden = false;
+if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && !document.querySelector('meta[name="firebase-web-api-key"]')?.content) {
+  location.replace('https://www.rezidencealexandra.cz/administrace/');
+} else {
+  try {
+    api = await import('./service.js?v=auth20261202');
+    api.watchSession(sessionChanged);
+  } catch {
+    $('boot-text').textContent = 'Přihlášení se nepodařilo načíst.';
+    $('boot-retry').hidden = false;
+  }
 }

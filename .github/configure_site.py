@@ -57,5 +57,20 @@ def configure(directory, settings):
         page.write_text(content, encoding="utf-8", newline="\n")
 
 
+def configure_admin(directory, settings):
+    key = settings.get("FIREBASE_AUTH_WEB_KEY", "").strip()
+    if not re.fullmatch(r"AIza[A-Za-z0-9_-]{35}", key):
+        raise ValueError("A valid Firebase Auth browser key is required to publish the admin.")
+    page = directory / "administrace" / "index.html"
+    content = page.read_text(encoding="utf-8")
+    marker = '<meta name="firebase-web-api-key" content="">'
+    if content.count(marker) != 1:
+        raise ValueError("Expected one empty Firebase Auth setting in the staged admin page.")
+    page.write_text(content.replace(marker, f'<meta name="firebase-web-api-key" content="{key}">'),
+                    encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
-    configure(Path(sys.argv[1]), os.environ)
+    site = Path(sys.argv[1])
+    configure_admin(site, os.environ)
+    configure(site, os.environ)

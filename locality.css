@@ -47,4 +47,3 @@ body.dr-brand #lokalita:before{display:none}
 @media(min-width:1101px) and (max-width:1260px){body.dr-brand .site-header .desktop-nav{gap:12px;font-size:12px}body.dr-brand .site-header{gap:16px}body.dr-brand .site-header .header-contact{padding:12px;font-size:12px}}
 @media(max-width:1000px){#lokalita .locality-layout{grid-template-columns:minmax(0,1fr) 280px;gap:16px}#lokalita #locality-detail{padding:20px}}
 @media(max-width:760px){#lokalita .locality-heading{display:block}#lokalita .locality-route{margin-top:20px;display:inline-flex}#lokalita .locality-layout{grid-template-columns:1fr}#lokalita #locality-map{height:380px}#lokalita #locality-movement{display:block}#lokalita #locality-places{max-height:none}#lokalita #locality-detail{min-height:0}#lokalita .locality-filters button{padding:10px 12px;font-size:12px}}
-@media(max-width:760px){body.dr-brand.locality-map-visible .project-contact-widget{display:none!important}}

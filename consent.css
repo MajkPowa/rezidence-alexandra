@@ -28,7 +28,6 @@
 .cookie-option strong { font-size: 15px; line-height: 1.4; }
 .cookie-option small { font-size: 13px; line-height: 1.5; font-weight: 400; color: #4a4a4e; }
 .cookie-dialog .cookie-actions { margin-top: 12px; }
-body:has(.cookie-panel:not([hidden])) .project-contact-widget { visibility: hidden; pointer-events: none; }
 @media (max-width: 600px) {
   .cookie-panel { left: max(8px,env(safe-area-inset-left)); bottom: max(8px,env(safe-area-inset-bottom)); width: calc(100% - 16px); }
   .cookie-panel .cookie-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }

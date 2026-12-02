@@ -6,7 +6,6 @@
   const widget = document.createElement('aside');
   widget.id = 'project-contact-widget';
   widget.className = 'project-contact-widget';
-  widget.inert = true;
   widget.setAttribute('aria-label', 'Dům realit — kontakt k Rezidenci Alexandra');
   widget.innerHTML = `<button type="button" class="project-contact-trigger viewing-cta" aria-haspopup="dialog" aria-controls="project-contact-dialog" aria-expanded="false">Domluvit prohlídku</button>`;
   const trigger = widget.querySelector('button');
@@ -20,39 +19,41 @@
   document.body.append(widget, dialog);
   document.body.classList.add('has-project-contact');
   let frame = 0;
-  let scrolling = 0;
   function externalBlock() {
-    const hero = document.getElementById('residence-journey');
-    if (hero && hero.getBoundingClientRect().bottom >= innerHeight - 100) return 'hero';
     if (document.querySelector('dialog[open]:not(#project-contact-dialog)')) return 'other-dialog';
     if (document.body.classList.contains('menu-is-open')) return 'menu';
     if (document.fullscreenElement || document.body.classList.contains('tour-expanded')) return 'full-screen';
-    const toast = document.querySelector('#toast');
-    return toast && !toast.hidden ? 'notification' : '';
+    return '';
   }
-  function coversControl() {
-    if (!document.elementsFromPoint) return false;
-    const {left, top, width, height} = widget.getBoundingClientRect();
-    if (!width || !height) return false;
-    for (const x of [left+2,left+width/2,left+width-2]) {
-      for (const y of [top+2,top+height/2,top+height-2]) {
-        for (const element of document.elementsFromPoint(x,y)) {
-          const control = element.closest('a[href],button,input,select,textarea,summary,[role="button"],#mortgage-calculator,#parking-detail,#bathroom-catalogs,#poradci,#spolupracujici-banky');
-          if (!control || widget.contains(control) || dialog.contains(control) || control.closest('[hidden],[inert],[aria-hidden="true"]')) continue;
-          return true;
-        }
+  const bannerResize = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
+  let observedBanner;
+  function liftAboveNotices() {
+    const banner = document.querySelector('.cookie-panel');
+    if (observedBanner !== banner) {
+      if (observedBanner) bannerResize?.unobserve(observedBanner);
+      if (banner) bannerResize?.observe(banner);
+      observedBanner = banner;
+    }
+    const edge = widget.getBoundingClientRect().left;
+    let lift = 0;
+    for (const notice of [banner, document.getElementById('toast')]) {
+      if (!notice || notice.hidden || !notice.getClientRects().length) continue;
+      const box = notice.getBoundingClientRect();
+      if (box.right + 8 > edge && box.bottom > innerHeight / 2) {
+        lift = Math.max(lift, innerHeight - box.top + 8);
       }
     }
-    return false;
+    widget.style.setProperty('--contact-notice-offset', lift + 'px');
   }
   function sync() {
     frame = 0;
     const blocked = externalBlock();
     if (blocked && dialog.open) dialog.close();
-    const reason = blocked || (dialog.open ? 'contact-dialog' : coversControl() ? 'controls' : scrolling && widget.inert ? 'scroll' : '');
+    const reason = blocked || (dialog.open ? 'contact-dialog' : '');
     if (widget.inert !== Boolean(reason)) widget.inert = Boolean(reason);
     if (widget.dataset.hiddenReason !== reason) widget.dataset.hiddenReason = reason;
     trigger.setAttribute('aria-expanded', String(dialog.open));
+    liftAboveNotices();
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(sync); }
   function close() { if (dialog.open) dialog.close(); }
@@ -87,13 +88,7 @@
   }, true);
   new MutationObserver(records => {
     if (records.some(record => !widget.contains(record.target))) schedule();
-  }).observe(document.body, {subtree:true,attributes:true,attributeFilter:['open','class','hidden','inert']});
-  if (typeof ResizeObserver === 'function') new ResizeObserver(schedule).observe(widget);
-  window.addEventListener('scroll', () => {
-    clearTimeout(scrolling);
-    scrolling = setTimeout(() => { scrolling = 0; schedule(); }, 160);
-    schedule();
-  }, {passive:true});
+  }).observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:['open','class','hidden','inert']});
   window.addEventListener('resize', schedule);
   document.addEventListener('fullscreenchange', schedule);
   function applyDeveloperContact(value) {

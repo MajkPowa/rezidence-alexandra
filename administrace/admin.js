@@ -1,5 +1,3 @@
-import { firebaseConfig } from './config.js?v=auth20261202';
-
 const $ = id => document.getElementById(id);
 const units = [...window.ALEXANDRA_UNITS].sort((a, b) => a.id - b.id);
 const states = { available: 'Volný', reserved: 'Rezervovaný', sold: 'Prodaný' };
@@ -266,20 +264,8 @@ $('logout').onclick = async () => {
   try { await api.logout(); } catch { toast('Odhlášení se nezdařilo. Zkuste to znovu.'); }
 };
 $('boot-retry').onclick = () => { if (api && user) void sessionChanged(user); else location.reload(); };
-const publishedAdmin = 'https://www.rezidencealexandra.cz/administrace/';
-const emailAction = new URLSearchParams(location.search);
-if (firebaseConfig.apiKey && emailAction.get('mode') && emailAction.get('oobCode')) {
-  // Firebase email templates can retain the original project key after a rotation.
-  const handler = new URL('/__/auth/action', 'https://' + firebaseConfig.authDomain);
-  for (const field of ['mode', 'oobCode', 'lang', 'tenantId']) {
-    if (emailAction.get(field)) handler.searchParams.set(field, emailAction.get(field));
-  }
-  handler.searchParams.set('apiKey', firebaseConfig.apiKey);
-  handler.searchParams.set('continueUrl', publishedAdmin);
-  history.replaceState(null, '', location.pathname);
-  location.replace(handler.href);
-} else if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && !firebaseConfig.apiKey) {
-  location.replace(publishedAdmin);
+if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && !document.querySelector('meta[name="firebase-web-api-key"]')?.content) {
+  location.replace('https://www.rezidencealexandra.cz/administrace/');
 } else {
   try {
     api = await import('./service.js?v=auth20261202');

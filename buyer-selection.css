@@ -224,8 +224,7 @@ body.dr-brand #map-unit-card {
 .buyer-team-symbol svg { width: 65%; height: 65%; }
 .buyer-team-symbol img { object-fit: contain; }
 #buyer-team-finance .buyer-team-media img { object-fit: cover; object-position: 50% 20%; }
-#buyer-team-legal .buyer-team-media { background: white; border: 1px solid var(--dr-line); }
-#buyer-team-legal .buyer-team-media img { width: 78%; height: 65%; object-position: center; }
+#buyer-team-legal .buyer-team-media img { aspect-ratio: 1; height: auto; }
 #spolupracujici-banky { margin-top: 20px; scroll-margin-top: calc(var(--header-height) + 20px); }
 #spolupracujici-banky h4 { margin: 0 0 12px; color: inherit; font: 600 15px/1.4 var(--sans); }
 .partner-banks { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }

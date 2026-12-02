@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-26",
+  "updatedAt": "2026-12-02",
   "developer": {
     "name": "MAXI holding",
     "portrait": "assets/podklady-20261126/pavel-dvorak.webp",
@@ -44,6 +44,7 @@
       "name": "Mgr. Adéla Mikelová",
       "email": "mikelova@akmikelova.cz",
       "website": "https://www.akmikelova.cz/",
+      "portrait": "assets/poradci/adela-mikelova-portret.webp",
       "logo": "assets/projekt-20261124/adela-mikelova.webp",
       "description": "Projde s vámi smlouvy a právní kroky při koupi bytu."
     }

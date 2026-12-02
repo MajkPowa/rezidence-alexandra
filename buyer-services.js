@@ -32,7 +32,7 @@
   const announcement = form.querySelector('#mortgage-announcement');
   const equityPresets = Array.from(form.querySelectorAll?.('[data-equity-preset]') || []);
   const yearsPresets = Array.from(form.querySelectorAll?.('[data-years-preset]') || []);
-  const label = value => window.AlexandraFloorLabels?.label(value) || (Number(value) === 1 ? 'Přízemí' : `${Number(value)-1}. NP`);
+  const label = window.AlexandraFloorLabels?.label || (value => `${Number(value)}. NP`);
   const validUnit = id => /^\d+$/.test(String(id)) ? byId(id) : null;
   function addOption(value,text) { const o=document.createElement('option');o.value=value;o.textContent=text;select.append(o); }
   select.replaceChildren();
@@ -144,7 +144,7 @@
   const query=new URLSearchParams(location.search);
   const initial=query.get('financovani-byt') || query.get('byt');
   if(validUnit(initial))choose(initial);else{select.value='custom';render();}
-  if (typeof fetch === 'function') fetch('data/project-contacts.json?v=hebelka20261125c',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(data=>{
+  if (typeof fetch === 'function') fetch('data/project-contacts.json?v=mikelova20261202',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(data=>{
     if(!data || typeof data!=='object')return;
     const validContact=c=>c&&typeof c.name==='string'&&c.name.trim()&&typeof c.email==='string'&&/^[A-Z0-9.!#$%&'*+\-/=?^_`{|}~]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(c.email);
     const localImage=path=>typeof path==='string' && /^assets\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:jpe?g|png|webp|svg)$/i.test(path);

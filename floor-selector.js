@@ -136,7 +136,7 @@
       return `<g class="stack-floor building-selection-floor" role="button" tabindex="0" data-map-floor="${f.floor}" aria-label="Vybrat patro: ${esc(label)}" aria-pressed="${activeFloor === f.floor}">
         <path class="building-selection-zone" d="${path(outline)}"/>
         <rect class="building-selection-label" x="${labelX}" y="${y-23}" width="124" height="46" rx="7"/>
-        <text class="building-selection-number" x="${labelX+62}" y="${y+1}"${f.floor===1?' style="font-size:23px"':''}>${label}</text></g>`;
+        <text class="building-selection-number" x="${labelX+62}" y="${y+1}">${label}</text></g>`;
     });
     svg.innerHTML = `<title>${side==='front'?'Přední':'Zadní'} pohled · výběr patra</title><image href="${src}" x="${imageX}" y="${imageY}" width="${imageWidth}" height="${imageHeight}" id="building-selection-image"/>${floorShapes.join('')}`;
   }
@@ -455,7 +455,7 @@
   async function initialize() {
     root.setAttribute('aria-busy','true');
     if(!catalog||!inventory)throw new Error('Katalog bytů není dostupný.');
-    const response=await fetch('data/floors.json?v=hebelka20261125c');
+    const response=await fetch('data/floors.json?v=podlazi20261202');
     if(!response.ok)throw new Error('Půdorysy se nepodařilo načíst.');
     const data=await response.json();
     if(!Array.isArray(data.floors)||data.floors.length!==6)throw new Error('Neúplná data podlaží.');

@@ -8119,12 +8119,12 @@
     }
   ],
   "displayFloorNames": {
-    "1": "Přízemí",
-    "2": "1. NP",
-    "3": "2. NP",
-    "4": "3. NP",
-    "5": "4. NP",
-    "6": "5. NP"
+    "1": "1. NP",
+    "2": "2. NP",
+    "3": "3. NP",
+    "4": "4. NP",
+    "5": "5. NP",
+    "6": "6. NP"
   },
-  "displayFloorNote": "Presentation labels confirmed 20 October 2026; source floor IDs 1–6, geometry, file paths and original PDF numbering remain unchanged."
+  "displayFloorNote": "Floor numbers follow the 1. NP to 6. NP designation on the supplied plans."
 }

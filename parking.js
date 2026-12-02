@@ -40,7 +40,7 @@
     $('#parking-detail').innerHTML=`
       <header class="parking-detail-head"><div><span class="eyebrow">${esc(types[space.type])}</span><h3>${esc(space.label)}</h3></div><button type="button" class="parking-clear" data-clear-parking-unit>Zrušit výběr <span aria-hidden="true">×</span></button></header>
       <span class="status-badge status-${s.key}"><span class="availability-dot" aria-hidden="true"></span>${esc(s.label)}</span><strong class="parking-price">${fmt.format(space.price)} Kč</strong>
-      <dl class="parking-facts"><div><dt>Označení</dt><dd>${esc(space.id)}</dd></div>${dimensionsHTML}<div><dt>${areaLabel}</dt><dd>${area}</dd></div><div><dt>Umístění</dt><dd>${esc(space.type==='garage'?'Přízemí':types[space.type])}</dd></div></dl>
+      <dl class="parking-facts"><div><dt>Označení</dt><dd>${esc(space.id)}</dd></div>${dimensionsHTML}<div><dt>${areaLabel}</dt><dd>${area}</dd></div><div><dt>Umístění</dt><dd>${esc(space.type==='garage'?window.AlexandraFloorLabels.label(1):types[space.type])}</dd></div></dl>
       <p class="parking-separate-price">Parkování se kupuje samostatně.</p><a class="button button-dark viewing-cta" href="#kontakt" data-parking-inquiry="${esc(space.id)}">${s.key==='available'?'Domluvit prohlídku':'Ověřit možnosti parkování'} ${icon()}</a>${planHTML}
       <p class="parking-purchase-rule"><strong>${esc(data.purchaseRule)}</strong></p>`;
   }
@@ -160,7 +160,7 @@
       return x>=0 && y>=0 && w>0 && h>0 && x+w<=view.width && y+h<=view.height;
     });
   }
-  fetch('data/parking.json?v=podklady20261124', {cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('Parking unavailable');return r.json();}).then(result=>{
+  fetch('data/parking.json?v=podlazi20261202', {cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('Parking unavailable');return r.json();}).then(result=>{
     if(!Array.isArray(result.spaces) || !result.spaces.length || !result.drawings)throw new Error('Invalid parking');
     if(!result.spaces.every(p=>/^[PG]\d+$/.test(p.id)&&validType(p.type)&&Number.isFinite(p.price)))throw new Error('Invalid space');
     if(!['all',...Object.keys(types)].every(type=>validDrawing(result.drawings[type],result.spaces.filter(p=>type==='all' || p.type===type))))throw new Error('Invalid parking drawing');

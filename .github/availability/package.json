@@ -1,0 +1,9 @@
+{
+  "name": "rezidence-alexandra-admin",
+  "private": true,
+  "scripts": {
+    "build": "esbuild sdk.js --bundle --platform=browser --target=es2020 --format=esm --minify --legal-comments=eof --outfile=../../administrace/firebase-sdk.js"
+  },
+  "dependencies": { "firebase": "13.4.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

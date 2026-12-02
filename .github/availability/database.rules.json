@@ -1,0 +1,20 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "editors": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+    "units": {
+      ".read": true,
+      "$unit": {
+        ".write": "auth != null && root.child('editors').child(auth.uid).val() === true && data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['status','revision','updatedAt']) && newData.child('status').val() !== data.child('status').val()",
+        "status": { ".validate": "newData.val() === 'available' || newData.val() === 'reserved' || newData.val() === 'sold'" },
+        "revision": { ".validate": "newData.isNumber() && newData.val() === data.val() + 1" },
+        "updatedAt": { ".validate": "newData.isNumber() && newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

@@ -298,6 +298,7 @@
         <div class="map-card-actions"><a class="button viewing-cta" href="#kontakt" data-viewing-unit="${unit.id}">Domluvit prohlídku ${icon('arrow-up-right')}</a>
           ${window.AlexandraDetails.callSales}
           <button type="button" class="unit-outline-link" data-unit="${unit.id}" aria-haspopup="dialog" aria-controls="unit-dialog">Detail bytu ${icon('arrow-up-right')}</button>
+          ${window.AlexandraDetails.tourHref(unit) ? `<a class="unit-outline-link" href="${esc(window.AlexandraDetails.tourHref(unit))}">360° prohlídka bytu ${icon('arrow-up-right')}</a>` : ''}
           <a class="unit-outline-link" href="#vybaveni" data-section-link="vybaveni" data-unit-id="${unit.id}">Vybavení v ceně ${icon('arrow-up-right')}</a>
         </div></div>
         <div class="unit-facts">

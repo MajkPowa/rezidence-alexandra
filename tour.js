@@ -1,11 +1,12 @@
 (() => {
  'use strict';
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
- const stage=$('#stage'), canvas=$('#panorama'), TAU=Math.PI*2, MAX_FOV=1.5;
+ const stage=$('#stage'), canvas=$('#panorama'), TAU=Math.PI*2, MAX_FOV=1.46, START_FOV=1.12;
  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
- const safePath=p=>typeof p==='string' && /^assets\/walkthrough-v3\/[a-zA-Z0-9_./-]+\.(jpg|webp|png)$/.test(p) && !p.includes('..');
+ const safePath=p=>typeof p==='string' && /^assets\/walkthrough-20261202\/(?:[123]kk|v\d{2})\/[a-z-]+\.webp$/.test(p);
  const query=new URLSearchParams(location.search), seen=new Map(), cache=new Map();
- const contextUnit=(window.ALEXANDRA_UNITS||[]).find(unit=>unit.id===Number(query.get('jednotka'))&&unit.id!==51);
+ const unitFrom=params=>(window.ALEXANDRA_UNITS||[]).find(unit=>unit.id===Number(params.get('jednotka')));
+ let contextUnit=unitFrom(query), authorMode=false, authorIndex=0;
  let manifest, apartment, current, requested, requestSerial=0, view={yaw:0,pitch:0,fov:MAX_FOV}, hotspots=[], ready=false, gl, program, texture, uniforms, renderPending=false;
  let controlsEnabled=true;
  function effectiveFov(){const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);return 2*Math.atan(Math.tan(view.fov/2)*Math.min(1,(16/9)/aspect));}
@@ -39,33 +40,111 @@
   // Keep only a few full panoramas in memory on phones.
   const cacheLimit=matchMedia('(max-width:768px)').matches?3:6;if(cache.size>cacheLimit)cache.delete(cache.keys().next().value);return promise;
  }
- function defaultView(node){const t=node.target||[node.position[0],node.position[1]+1,node.position[2]],p=node.position;const dx=t[0]-p[0],dy=t[1]-p[1],dz=t[2]-p[2];return {yaw:Math.atan2(dx,dy),pitch:Math.atan2(dz,Math.hypot(dx,dy)),fov:MAX_FOV};}
- function matchingContext(){return contextUnit&&window.AlexandraLayouts.mediaId(contextUnit.layout)===apartment.id?contextUnit:null;}
- function updateURL(mode='replace'){if(mode==='none')return;const url=new URL(location.href);url.searchParams.set('byt',apartment.id);url.searchParams.set('mistnost',current.id);const unit=matchingContext();if(unit){url.searchParams.set('jednotka',unit.id);url.searchParams.set('podlazi',unit.floor);}else{url.searchParams.delete('jednotka');url.searchParams.delete('podlazi');}if(url.href!==location.href)history[mode==='push'?'pushState':'replaceState'](null,'',url);}
- function returnToSelection(){const unit=matchingContext();const href=unit?`index.html?podlazi=${unit.floor}&byt=${unit.id}#byty`:'index.html#byty';$$('[data-tour-return]').forEach(link=>{link.href=href;link.setAttribute('aria-label',unit?`Zpět na výběr bytů, byt ${String(unit.id).padStart(2,'0')}`:'Zpět na výběr bytů');});const context=$('#tour-unit-context');if(context){context.hidden=!unit;context.textContent=unit?`Návrh zařízení pro byt ${String(unit.id).padStart(2,'0')} · ${unit.layout}`:'';}const catalog=$('#tour-bathroom-link');if(catalog){catalog.href=`index.html#bathroom-${apartment.id}`;catalog.textContent=`Vybavení koupelny ${apartment.label}`;}}
- function roomCategory(id){return id.includes('kitchen')?'Kuchyně':id.includes('bedroom')?'Ložnice':id.includes('bath')?'Koupelna':id.includes('living')?'Obývací pokoj':null;}
+ function defaultView(node){const t=node.target||[node.position[0],node.position[1]+1,node.position[2]],p=node.position;const dx=t[0]-p[0],dy=t[1]-p[1],dz=t[2]-p[2];return {yaw:Math.atan2(dx,dy),pitch:Math.atan2(dz,Math.hypot(dx,dy)),fov:START_FOV};}
+ function matchingContext(){return contextUnit&&manifest.unitLayouts[contextUnit.id]===apartment.id?contextUnit:null;}
+ function unitOptions(){
+  const chooser=$('#tour-unit');
+  for(let floor=1;floor<=6;floor++){
+   const group=document.createElement('optgroup');group.label=floor+'. NP';
+   for(const unit of (window.ALEXANDRA_UNITS||[]).filter(u=>u.floor===floor&&manifest.unitLayouts[u.id]).sort((a,b)=>a.id-b.id)){
+    const option=document.createElement('option');option.value=unit.id;option.textContent='Byt '+String(unit.id).padStart(2,'0')+' · '+unit.layout;
+    group.append(option);
+   }
+   if(group.children.length)chooser.append(group);
+  }
+  chooser.onchange=()=>{
+   if(!apartment)return;
+   contextUnit=(window.ALEXANDRA_UNITS||[]).find(u=>String(u.id)===chooser.value);
+   chooseApartment(contextUnit?.layout||apartment.typology,'living');
+  };
+ }
+ function updateURL(mode='replace'){if(mode==='none')return;const url=new URL(location.href);url.searchParams.set('byt',apartment.typology);url.searchParams.set('mistnost',current.id);const unit=matchingContext();if(unit){url.searchParams.set('jednotka',unit.id);url.searchParams.set('podlazi',unit.floor);}else{url.searchParams.delete('jednotka');url.searchParams.delete('podlazi');}if(url.href!==location.href)history[mode==='push'?'pushState':'replaceState'](null,'',url);}
+ function returnToSelection(){const unit=matchingContext();const href=unit?`index.html?podlazi=${unit.floor}&byt=${unit.id}#byty`:'index.html#byty';$$('[data-tour-return]').forEach(link=>{link.href=href;link.setAttribute('aria-label',unit?`Zpět na výběr bytů, byt ${String(unit.id).padStart(2,'0')}`:'Zpět na výběr bytů');});const context=$('#tour-unit-context');if(context){context.hidden=!unit;context.textContent=unit?`Byt ${String(unit.id).padStart(2,'0')} · ${unit.layout} · ${unit.floor}. NP`:'';}const catalog=$('#tour-bathroom-link');if(catalog){catalog.href=`index.html#bathroom-${apartment.typology}`;catalog.textContent=`Vybavení koupelny ${apartment.label}`;}}
  function syncUI(historyMode){
-  const visited=seen.get(apartment.id)||new Set();visited.add(current.id);seen.set(apartment.id,visited);
-  $('#room-meta').textContent=`${apartment.label} / TYPOVÁ 360° PROHLÍDKA`;
+  const visitKey=matchingContext()?.id||apartment.id;
+  const visited=seen.get(visitKey)||new Set();visited.add(current.id);seen.set(visitKey,visited);
+  $('#room-meta').textContent=`${apartment.label} / 360° NÁVRH INTERIÉRU`;
   $('#room-title').textContent=current.label;
   canvas.setAttribute('aria-label',`${current.label}, ${apartment.label}, 360° interiér. Šipky mění směr, plus a minus přibližují. Místnosti vyberete tlačítky pod prohlídkou.`);
   $('#fallback-image').alt=`Náhled místnosti ${current.label}, ${apartment.label}`;
   $('#tour-summary').textContent=`${apartment.nodes.length} propojených stanovišť`;
+  $('#tour-unit').value=matchingContext()?.id||'';
   $('#source-plan').href=matchingContext()?.plan || `plans/byty-20261124/byt-${String(apartment.sourceUnit).padStart(2,'0')}.pdf`;
   $('#apartment-note').textContent='';
   $('#room-description').textContent='';
-  const gallery=new URL('interiors.html',location.href);gallery.searchParams.set('typology',apartment.label);const category=roomCategory(current.id);if(category)gallery.searchParams.set('room',category);$('#room-gallery').href=gallery.pathname+gallery.search;
-  $$('[data-apartment]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.apartment===apartment.id)));
+  const gallery=new URL('interiors.html',location.href);
+  gallery.searchParams.set('typology',apartment.label);
+  const category=roomReferences()[0]?.category;
+  if(category)gallery.searchParams.set('room',category);
+  if(matchingContext())gallery.searchParams.set('jednotka',contextUnit.id);
+  gallery.searchParams.set('mistnost',current.id);
+  $('#room-gallery').href=gallery.pathname+gallery.search+'#gallery';
+  $('#room-gallery').hidden=Boolean(apartment.study);
+  $('#tour-bathroom-link').hidden=Boolean(apartment.study);
+  $('#study-note').hidden=!apartment.study;
+  $$('[data-apartment]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.apartment===apartment.typology)));
   $('#room-list').innerHTML=apartment.nodes.map((n,i)=>`<button type="button" class="room-card ${visited.has(n.id)?'visited':''}" data-node="${escape(n.id)}" aria-current="${n.id===current.id}" aria-label="Přejít do místnosti: ${escape(n.label)}"><img src="${escape(n.thumb)}" alt="" loading="lazy" width="480" height="290"><small aria-hidden="true">${visited.has(n.id)?'✓':String(i+1).padStart(2,'0')}</small><span>${escape(n.label)}</span></button>`).join('');
   $('#visited-count').textContent=`Prohlédnuto ${visited.size} z ${apartment.nodes.length} stanovišť`;
   $('#adjacent-rooms').innerHTML=(current.links||[]).map(link=>{const n=apartment.nodes.find(n=>n.id===link.to);return n?`<button type="button" data-adjacent="${escape(n.id)}">${escape(n.label)} <span aria-hidden="true">${window.AlexandraArrows.svg('arrow-right')}</span></button>`:'';}).join('');
-  renderMap();buildHotspots();returnToSelection();updateURL(historyMode);
+  renderMap();buildHotspots();returnToSelection();updateURL(historyMode);showMode();
+ }
+ function roomReferences(){return apartment?.study?[]:manifest?.references[apartment?.typology]?.[current?.id]||[];}
+ function showMode(){
+  const refs=roomReferences(), active=Boolean(authorMode&&refs.length);
+  stage.classList.toggle('is-author-view',active);
+  $('#show-panorama').setAttribute('aria-pressed',String(!active));
+  $('#show-author').setAttribute('aria-pressed',String(active));
+  $('#show-author').disabled=!refs.length;
+  $('#show-author').hidden=!refs.length;
+  const picture=$('#author-view');
+  picture.hidden=!active;
+  $('#author-controls').hidden=!active||refs.length<2;
+  $('#author-status').hidden=!active;
+  if(active){
+   const ref=refs[authorIndex]||refs[0];
+   if(picture.getAttribute('src')!==ref.src){picture.sizes='100vw';picture.srcset=ref.fullWidth>ref.width?ref.src+' '+ref.width+'w, '+ref.full+' '+ref.fullWidth+'w':'';picture.src=ref.src;}
+   picture.alt=ref.title+' · '+apartment.label+' · vizualizace autora';
+   $('#author-status').textContent=`${authorIndex+1} / ${refs.length} · ${ref.title}`;
+  }
+  $('#room-meta').textContent=apartment.label+(active?' / TYPOVÁ VIZUALIZACE AUTORA':' / 360° NÁVRH INTERIÉRU');
+  canvas.tabIndex=active?-1:0;
+  $('#hotspots').inert=active;
+ }
+ $('#show-panorama').onclick=()=>{if(current){authorMode=false;showMode();schedule();}};
+ $('#show-author').onclick=()=>{if(current){authorMode=true;showMode();}};
+ for(const [selector,delta] of [['#author-prev',-1],['#author-next',1]]){
+  $(selector).onclick=()=>{const count=roomReferences().length;if(count){authorIndex=(authorIndex+delta+count)%count;showMode();}};
+ }
+ function mapRoom(label){
+  const s=label.toLocaleLowerCase('cs');
+  if(s.includes('koupel'))return 'bathroom';
+  if(s.includes('ložnic'))return 'bedroom';
+  if(s.includes('předsí')||s.includes('chodb'))return 'hall';
+  if(s.includes('wc')||s.includes('toalet'))return 'wc';
+  if(s.includes('komor')||s.includes('pracov'))return apartment.nodes.some(n=>n.id==='komora')?'komora':'storage';
+  if(s.includes('obýv')||s.includes('obytn')||s.includes('kuchy'))return 'living';
+  return '';
  }
  function renderMap(){
+  const unitId=matchingContext()?.id||Number(apartment.sourceUnit);
+  const plan=manifest.unitPlans[unitId], markers=manifest.planMarkers[plan];
+  if(markers&&/^byt-\d{2}$/.test(plan)){
+   const pins=markers.rooms.map(r=>{
+    const node=mapRoom(r.label);
+    if(!apartment.nodes.some(n=>n.id===node)||!Number.isFinite(r.x)||!Number.isFinite(r.y))return '';
+    return `<button type="button" class="iso-pin" style="left:${r.x*100}%;top:${r.y*100}%" data-map-node="${node}" aria-current="${node===current.room}" aria-label="${escape(r.label)}" title="${escape(r.label)}">${r.number}</button>`;
+   }).join('');
+   const study=Boolean(apartment.study);
+   const src=study?'assets/pudorysy-20261124/byt-51.webp':`assets/podklady-20261126/${plan}.webp`;
+   $('#floor-map').innerHTML=`<div class="tour-isometry ${study?'study-plan':''}"><img loading="lazy" decoding="async" src="${src}" width="${study?551:640}" height="${study?922:640}" alt="Půdorys bytu ${unitId} od autora projektu">${pins}</div>`;
+   $('#map-caption').textContent=`Byt ${String(unitId).padStart(2,'0')} · vyberte místnost v půdorysu nebo v seznamu.`;
+  }else{
   const [w,d]=apartment.bounds;
   const polygons=(apartment.rooms||[]).map(r=>`<polygon class="map-room ${r.id===current.room?'active':''}" points="${r.polygon.map(p=>`${p[0]},${d-p[1]}`).join(' ')}"><title>${escape(r.label)}</title></polygon>`).join('');
   const points=apartment.nodes.map((n,i)=>`<g data-map-node="${escape(n.id)}" role="button" tabindex="0" aria-label="Přejít: ${escape(n.label)}"><circle class="map-node ${n.id===current.id?'active':''}" cx="${n.position[0]}" cy="${d-n.position[1]}" r=".19"/><text class="map-text" x="${n.position[0]}" y="${d-n.position[1]+.055}" ${n.id===current.id?'style="fill:white"':''}>${i+1}</text><title>${escape(n.label)}</title></g>`).join('');
   $('#floor-map').innerHTML=`<svg viewBox="-.25 -.25 ${w+.5} ${d+.5}" role="group" aria-label="Orientační půdorys ${escape(apartment.label)}">${polygons}<path id="map-bearing" class="map-bearing" d="M0,0 L-.4,-.75 Q0,-.95 .4,-.75Z" aria-hidden="true"/>${points}</svg>`;
+   $('#map-caption').textContent='Vyberte místnost v půdorysu nebo v seznamu.';
+  }
   $('#map-room-list').innerHTML=apartment.nodes.map((n,i)=>`<button type="button" data-map-node="${escape(n.id)}" aria-current="${n.id===current.id}"><span aria-hidden="true">${String(i+1).padStart(2,'0')}</span>${escape(n.label)}</button>`).join('');
  }
  function buildHotspots(){
@@ -83,21 +162,44 @@
  async function navigate(id,selectedApartment=apartment,{historyMode='push',revealStage=false}={}){
   const node=selectedApartment.nodes.find(n=>n.id===id);if(!node)return;const initiatingElement=document.activeElement;const focusKind=initiatingElement?.closest('[data-node]')?'room':initiatingElement?.closest('[data-map-node]')?'map':initiatingElement?.closest('.hotspot,[data-adjacent]')?'canvas':null;requested={node,apartment:selectedApartment};const serial=++requestSerial;busy(true,`Vstupujeme: ${node.label}…`);$('#error-panel').hidden=true;
   try{
-   const im=await image(gl?node.src:node.thumb);if(serial!==requestSerial)return;
-   apartment=selectedApartment;current=node;view=defaultView(node);
-   if(gl){upload(im);canvas.hidden=false;$('#fallback-image').hidden=true;}else{canvas.hidden=true;$('#fallback-image').src=node.thumb;$('#fallback-image').hidden=false;$('#navigation-hint').textContent='Váš prohlížeč zobrazuje náhledy. Místnosti můžete dál měnit v nabídce.';}
+   const first=gl?await image(node.preview).catch(()=>image(node.src)):await image(node.thumb);
+   if(serial!==requestSerial)return;
+   apartment=selectedApartment;current=node;view=defaultView(node);authorIndex=0;
+   if(gl){upload(first);canvas.hidden=false;$('#fallback-image').hidden=true;}
+   else{canvas.hidden=true;$('#fallback-image').src=node.thumb;$('#fallback-image').hidden=false;$('#show-panorama').textContent='Pohled do místnosti';$('#navigation-hint').textContent='Další místnost vyberete v půdorysu nebo pod prohlídkou.';}
+   stage.dataset.quality=gl?'preview':'still';
    ready=!!gl;busy(false);syncUI(historyMode);schedule();
    const actionStillFocused=document.activeElement===initiatingElement||(document.activeElement===document.body&&!initiatingElement?.isConnected);
    if(revealStage&&actionStillFocused){
-    const focusTarget=canvas.hidden?$('#room-title'):canvas;
-    if(canvas.hidden)focusTarget.setAttribute('tabindex','-1');
+    const focusTarget=canvas.hidden||authorMode?$('#room-title'):canvas;
+    if(focusTarget!==canvas)focusTarget.setAttribute('tabindex','-1');
     focusTarget.focus({preventScroll:true});
     stage.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
    }else if(focusKind&&!initiatingElement.isConnected&&document.activeElement===document.body){const focusTarget=focusKind==='room'?$(`[data-node="${CSS.escape(node.id)}"]`):focusKind==='map'?$(`[data-map-node="${CSS.escape(node.id)}"]`):canvas;focusTarget?.focus({preventScroll:true});}
-   for(const link of (node.links||[]).slice(0,2)){const adjacent=apartment.nodes.find(n=>n.id===link.to);if(adjacent?.preview)image(adjacent.preview).catch(()=>{});}
+   if(gl){
+    const limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    const compact=limit<manifest.width||navigator.connection?.saveData;
+    const detail=limit<=2048?node.preview:compact?node.medium:node.src;
+    image(detail).then(full=>{
+     if(serial!==requestSerial||!gl||gl.isContextLost())return;
+     upload(full);stage.dataset.quality='full';
+     if(!navigator.connection?.saveData){
+      const neighbor=selectedApartment.nodes.find(n=>n.id===node.links?.[0]?.to);
+      if(neighbor)image(neighbor.preview).catch(()=>{});
+     }
+    }).catch(()=>{ /* The smaller panorama remains fully navigable. */ });
+   }
   }catch(error){if(serial!==requestSerial)return;console.warn('Panorama could not be displayed:',error.message);busy(false);$('#error-panel').hidden=false;$('#error-detail').textContent=`Místnost „${node.label}“ se nepodařilo načíst. Zkuste to znovu nebo vyberte jinou místnost.`;}
  }
- function chooseApartment(id,nodeId,historyMode='push'){const a=manifest.apartments.find(x=>x.id===window.AlexandraLayouts.mediaId(id));if(!a)return false;for(const name of ['map','help'])togglePanel(name,false);navigate(a.nodes.some(n=>n.id===nodeId)?nodeId:a.defaultNode||a.nodes[0].id,a,{historyMode});return true;}
+ function chooseApartment(id,nodeId,historyMode='push'){
+  const type=window.AlexandraLayouts.mediaId(id);
+  const key=contextUnit&&window.AlexandraLayouts.mediaId(contextUnit.layout)===type?manifest.unitLayouts[contextUnit.id]:type;
+  const a=manifest.apartments.find(item=>item.id===key);
+  if(!a)return false;
+  for(const name of ['map','help'])togglePanel(name,false);
+  navigate(a.nodes.some(n=>n.id===nodeId)?nodeId:a.defaultNode||a.nodes[0].id,a,{historyMode});
+  return true;
+ }
  const pointers=new Map();let previousPinch=0;
  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});pointers.set(e.pointerId,[e.clientX,e.clientY]);previousPinch=0;});
  canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const previous=pointers.get(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){const p=[...pointers.values()],distance=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(previousPinch)move(0,0,(previousPinch-distance)*.004);previousPinch=distance;}else{move(-(e.clientX-previous[0])*.0045,(e.clientY-previous[1])*.0045);}});
@@ -128,13 +230,45 @@
  $('#floor-map').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const b=e.target.closest('[data-map-node]');if(b){e.preventDefault();mapNavigate(e);}}};
  $$('[data-apartment]').forEach(b=>b.onclick=()=>{if(manifest)chooseApartment(b.dataset.apartment);});
  $('#retry').onclick=()=>manifest&&requested?navigate(requested.node.id,requested.apartment):load();
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;$('#navigation-hint').textContent='Obnovujeme 360° zobrazení…';});
- canvas.addEventListener('webglcontextrestored',()=>{try{initGL();if(current)navigate(current.id,apartment,{historyMode:'replace'});}catch(_){location.reload();}});
- window.addEventListener('popstate',()=>{if(!manifest)return;const state=new URLSearchParams(location.search);if(!chooseApartment(state.get('byt')||'3kk',state.get('mistnost'),'none'))chooseApartment('3kk',null,'none');});
+ function enablePanoramaControls(value){
+  controlsEnabled=value;
+  $$('.view-controls button,.direction-controls button').forEach(b=>{if(b.id!=='fullscreen')b.disabled=!value;});
+ }
+ canvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();ready=false;gl=null;enablePanoramaControls(false);
+  if(requested)navigate(requested.node.id,requested.apartment,{historyMode:'replace'});
+ });
+ canvas.addEventListener('webglcontextrestored',()=>{
+  try{
+   if(initGL()){
+    enablePanoramaControls(true);$('#show-panorama').textContent='Prohlídka 360°';
+    $('#navigation-hint').textContent='Táhněte pro rozhlédnutí · značky vás provedou bytem';
+    if(requested)navigate(requested.node.id,requested.apartment,{historyMode:'replace'});
+   }
+  }catch(_){gl=null;enablePanoramaControls(false);}
+ });
+ function chooseFromURL(params,historyMode){
+  contextUnit=unitFrom(params);
+  const type=contextUnit?.layout||params.get('byt')||'3kk';
+  if(!chooseApartment(type,params.get('mistnost'),historyMode))chooseApartment('3kk',null,historyMode);
+ }
+ window.addEventListener('popstate',()=>{if(manifest)chooseFromURL(new URLSearchParams(location.search),'none');});
  new ResizeObserver(schedule).observe(stage);
  async function load(){
   busy(true,'Načítání prohlídky…');$('#error-panel').hidden=true;
-  try{const r=await fetch('assets/walkthrough-v3/manifest.json?v=hebelka20261125c',{cache:'no-cache'});if(!r.ok)throw Error('Manifest');manifest=await r.json();if(!manifest.apartments?.length)throw Error('No apartments');for(const a of manifest.apartments){if(!a.nodes?.length||a.nodes.some(n=>!safePath(n.src)||!safePath(n.thumb)))throw Error('Invalid assets');}try{initGL();}catch(_){gl=null;}controlsEnabled=!!gl;$$('.view-controls button,.direction-controls button').forEach(b=>{if(b.id!=='fullscreen')b.disabled=!gl;});if(!chooseApartment(query.get('byt')||'3kk',query.get('mistnost'),'replace'))chooseApartment('3kk',null,'replace');}
+  try{
+   const r=await fetch('assets/walkthrough-20261202/manifest.json',{cache:'no-cache'});
+   if(!r.ok)throw Error('Manifest');
+   manifest=await r.json();
+   if(manifest.version!==4||!manifest.apartments?.length)throw Error('No apartments');
+   for(const a of manifest.apartments){
+    if(!a.nodes?.length||a.nodes.some(n=>![n.src,n.preview,n.thumb,n.medium].every(safePath)))throw Error('Invalid assets');
+   }
+   if(!$('#tour-unit optgroup'))unitOptions();
+   try{initGL();}catch(_){gl=null;}
+   enablePanoramaControls(!!gl);
+   chooseFromURL(query,'replace');
+  }
   catch(_){busy(false);$('#error-panel').hidden=false;$('#error-detail').textContent='Prohlídku se nepodařilo načíst. Zkuste stránku obnovit.';}
  }
  load();

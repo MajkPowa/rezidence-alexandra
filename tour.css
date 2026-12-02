@@ -19,3 +19,50 @@
 .direction-controls button:focus-visible{outline-color:var(--olive)}
 .direction-controls button svg{width:22px;height:22px}
 @media(max-width:600px){.floating-panel{max-height:calc(100% - 220px)}}
+
+/* Room views share the same position in the walkthrough and fullscreen player. */
+#stage [hidden]{display:none!important}
+#stage #author-view{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#242428}
+#stage .stage-bottom{display:flex;flex-flow:row wrap;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none}
+#stage .stage-bottom .navigation-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#stage .tour-mode{display:inline-flex;pointer-events:auto;max-width:100%;padding:3px;border:1px solid #ffffff50;border-radius:9px;background:#232327ed;color:#fff}
+#stage .tour-mode button{min-height:44px;background:transparent;color:inherit;border:0;border-radius:6px;padding:0 12px;font:600 14px/1.2 var(--sans,Arial,sans-serif);white-space:nowrap}
+#stage .tour-mode button[aria-pressed=true]{color:#252529;background:#fff}
+#stage .tour-mode button:disabled{opacity:.55;cursor:default}
+#stage .tour-mode button:focus-visible,#stage .tour-author-strip button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#stage .tour-author-strip{display:none;pointer-events:none}
+#stage.is-author-view .tour-author-strip{position:absolute;left:24px;bottom:85px;display:flex;align-items:center;gap:4px;color:#fff;z-index:2}
+#stage #author-status{background:#242428e8;padding:8px 11px;border-radius:6px;font:550 13px/1.4 var(--sans,Arial,sans-serif)}
+#stage #author-controls{display:flex;gap:3px;pointer-events:auto}
+#stage #author-controls button{display:grid;place-items:center;min-height:44px;width:44px;padding:0;background:#242428ed;border:1px solid #ffffff55;color:white;border-radius:6px}
+#stage #author-controls svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#stage.is-author-view :is(#panorama,#fallback-image,#hotspots,#zoom-in,#zoom-out,#view-reset,.direction-controls){visibility:hidden}
+#stage.is-author-view :is(#zoom-in,#zoom-out,#view-reset){display:none}
+#stage #floor-map .tour-isometry{position:relative;isolation:isolate;width:100%;aspect-ratio:1;background:#fff;border:1px solid #dedde0;border-radius:8px;overflow:hidden}
+#stage .tour-isometry img{width:100%;height:100%;display:block;object-fit:contain}
+#stage .tour-isometry .iso-pin{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;min-height:0;display:grid;place-items:center;padding:0;border-radius:50%;border:2px solid #fff;background:#27262b;color:#fff;box-shadow:0 1px 5px #24242877;font:650 13px/1 var(--sans,Arial,sans-serif)}
+#stage .tour-isometry .iso-pin[aria-current=true],#stage .tour-isometry .iso-pin:hover{background:#b7083c}
+#stage .tour-isometry .iso-pin:focus-visible{outline:3px solid #b7083c;outline-offset:2px}
+#stage .floating-panel{z-index:8}
+@media(min-width:601px){#stage .view-controls{width:auto}}
+@media(max-width:600px){
+  #stage .view-controls{width:auto;max-width:none;gap:4px}
+  #stage .view-controls button{min-width:40px;height:44px}
+  #stage .stage-bottom{align-items:center}
+  #stage .tour-mode button{padding:0 8px;font-size:12px}
+  #stage.is-author-view .tour-author-strip{left:16px;right:16px;bottom:77px;flex-wrap:wrap}
+  #stage #author-status{max-width:calc(100% - 96px)}
+}
+@media(max-width:460px){
+  #stage:not(.is-author-view) .stage-bottom{display:grid;grid-template-columns:1fr}
+  #stage:not(.is-author-view) .tour-mode{justify-self:start}
+  #stage:not(.is-author-view) .view-controls{justify-self:end}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #stage.is-author-view .tour-author-strip{bottom:62px;left:16px}
+}
+#stage #floor-map .tour-isometry.study-plan{aspect-ratio:551/922;max-width:210px;margin:auto}.study-note{font-size:.94rem;color:var(--ink)}
+
+.tour-bar .tour-unit-picker{display:flex;align-items:center;gap:8px;font:550 14px/1.3 var(--sans,Arial,sans-serif);color:var(--ink)}
+.tour-unit-picker select{font:inherit;min-height:44px;max-width:100%;padding:0 10px;border:1px solid #aaa8aa;border-radius:6px;color:#27262a;background:#fff}
+@media(max-width:600px){.tour-bar .tour-unit-picker{flex:1 1 auto}.tour-bar #tour-summary{font-size:13px}}

@@ -23,7 +23,7 @@
   }
   function tourHref(unit) {
     const id = window.AlexandraLayouts.mediaId(unit?.layout);
-    if (!id || Number(unit.id) === 51) return null;
+    if (!id) return null;
     return `tour.html?byt=${id}&jednotka=${Number(unit.id)}&podlazi=${Number(unit.floor)}#walkthrough`;
   }
   function areasHTML(unit) {

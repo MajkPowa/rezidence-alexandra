@@ -304,7 +304,7 @@
             <a class="text-link" href="#hypoteka" data-mortgage-unit="${Number.isFinite(unit.price) ? unit.id : 'custom'}">Spočítat hypotéku ${arrow}</a>
             <a class="text-link" href="#parkovani" data-section-link="parkovani" data-unit-id="${unit.id}">Parkování ${arrow}</a>
             <a class="text-link" href="#vybaveni" data-section-link="vybaveni" data-unit-id="${unit.id}">Vybavení v ceně ${arrow}</a></div>
-          ${tour ? `<a class="unit-tour-link" href="${escape(tour)}">Typová 360° prohlídka ${escape(unit.layout)} ${arrow}</a>` : ''}
+          ${tour ? `<a class="unit-tour-link" href="${escape(tour)}">360° prohlídka bytu ${unit.id} ${arrow}</a>` : ''}
         </div></div>
       ${details.detailHTML(unit)}`;
     $('#inquire-unit').addEventListener('click', () => requestViewing(unit));

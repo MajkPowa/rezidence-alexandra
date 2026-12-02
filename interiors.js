@@ -4,6 +4,22 @@
   const $$ = selector => [...document.querySelectorAll(selector)];
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
   const params = new URLSearchParams(location.search);
+  function tourLink(type,room){
+    const url=new URL('tour.html',location.href);
+    if(type)url.searchParams.set('byt',type);
+    if(room)url.searchParams.set('mistnost',room);
+    const unit=params.get('jednotka');
+    if(/^(?:[1-9]|[1-4]\d|50)$/.test(unit||'')&&type===window.AlexandraLayouts.mediaId(params.get('typology'))){
+      url.searchParams.set('jednotka',unit);
+    }
+    return url.pathname+url.search+'#walkthrough';
+  }
+  const entryTour=$('#gallery-tour');
+  if(entryTour&&/^(?:[1-9]|[1-4]\d|50)$/.test(params.get('jednotka')||'')){
+    entryTour.href=tourLink(window.AlexandraLayouts.mediaId(params.get('typology')),params.get('mistnost'));
+    entryTour.textContent='Zpět do prohlídky bytu '+params.get('jednotka').padStart(2,'0');
+    entryTour.hidden=false;
+  }
   const typologies = Object.values(window.AlexandraLayouts.labels);
   const layoutFromQuery = value => window.AlexandraLayouts.labels[window.AlexandraLayouts.mediaId(value)] || 'all';
   const rooms = ['Obývací pokoj', 'Kuchyně', 'Ložnice', 'Koupelna', 'Jídelní kout', 'Předsíň', 'Komora', 'Pracovna', 'Samostatné WC'];
@@ -75,7 +91,7 @@
     $('#detail-download-label').textContent = 'Stáhnout vizualizaci';
     $('#detail-resolution').textContent = `${item.fullWidth || item.width} × ${item.fullHeight || item.height} px · ${item.downloadFormat || 'původní rozlišení'}`;
     const tourRoom = item.tourRoom || {'Obývací pokoj':'living','Kuchyně':'kitchen','Ložnice':'bedroom','Koupelna':'bathroom','Odpočinkový kout':'living','Předsíň':'hall','Samostatné WC':'wc'}[item.room];
-    $('#detail-tour').href = `tour.html?byt=${window.AlexandraLayouts.mediaId(item.typology)}&mistnost=${tourRoom}#walkthrough`;
+    $('#detail-tour').href = tourLink(window.AlexandraLayouts.mediaId(item.typology),tourRoom);
     $('#detail-tour').innerHTML = `Typová 360° prohlídka ${window.AlexandraArrows.svg('arrow-up-right')}`;
     $('#detail-prev').hidden = $('#detail-next').hidden = dialogItems.length < 2;
     const next = dialogItems[(dialogIndex + 1) % dialogItems.length];

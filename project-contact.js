@@ -27,6 +27,7 @@
   }
   const bannerResize = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
   let observedBanner;
+  const playerTools = [...document.querySelectorAll('#stage .view-controls, #stage .stage-actions, #stage .tour-mode')];
   function liftAboveNotices() {
     const banner = document.querySelector('.cookie-panel');
     if (observedBanner !== banner) {
@@ -34,12 +35,23 @@
       if (banner) bannerResize?.observe(banner);
       observedBanner = banner;
     }
-    const edge = widget.getBoundingClientRect().left;
+    const widgetBox = widget.getBoundingClientRect();
+    const edge = widgetBox.left;
     let lift = 0;
     for (const notice of [banner, document.getElementById('toast')]) {
       if (!notice || notice.hidden || !notice.getClientRects().length) continue;
       const box = notice.getBoundingClientRect();
       if (box.right + 8 > edge && box.bottom > innerHeight / 2) {
+        lift = Math.max(lift, innerHeight - box.top + 8);
+      }
+    }
+    // Keep the reservation action in reach without covering the panorama controls.
+    const controls = playerTools.map(control => control.getBoundingClientRect())
+      .filter(box => box.width && box.right > edge && box.left < widgetBox.right)
+      .sort((a,b) => b.bottom - a.bottom);
+    for (const box of controls) {
+      const bottom = innerHeight - Math.max(lift, 12);
+      if (box.top < bottom && box.bottom > bottom - widgetBox.height) {
         lift = Math.max(lift, innerHeight - box.top + 8);
       }
     }
@@ -90,6 +102,7 @@
     if (records.some(record => !widget.contains(record.target))) schedule();
   }).observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:['open','class','hidden','inert']});
   window.addEventListener('resize', schedule);
+  if (playerTools.length) window.addEventListener('scroll', schedule, {passive:true});
   document.addEventListener('fullscreenchange', schedule);
   function applyDeveloperContact(value) {
     const developer = value?.developer;

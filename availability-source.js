@@ -2,7 +2,8 @@
   'use strict';
   const databaseURL = 'https://rezidence-alexandra-sprava-default-rtdb.europe-west1.firebasedatabase.app';
   const states = ['available', 'reserved', 'sold'];
-  const key = id => 'byt' + String(id).padStart(2, '0');
+  const key = id => typeof id === 'number' ? 'byt' + String(id).padStart(2, '0') : id;
+  const parkingCatalog = [...Array.from({length:49}, (_, i) => ({id:'P'+(i+1)})), {id:'G1'}, {id:'G2'}];
 
   function parse(data, catalog) {
     if (!data || !catalog?.length) throw new Error('Byty nejsou k dispozici.');
@@ -18,11 +19,11 @@
     return records;
   }
 
-  async function read(catalog) {
+  async function read(catalog, collection = 'units') {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 9000);
     try {
-      const response = await fetch(databaseURL + '/units.json', {
+      const response = await fetch(databaseURL + '/' + collection + '.json', {
         cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal
       });
       if (!response.ok) throw new Error('Dostupnost se nepodařilo načíst.');
@@ -32,5 +33,5 @@
     }
   }
 
-  window.AlexandraLiveUnits = Object.freeze({ databaseURL, key, parse, read });
+  window.AlexandraLiveUnits = Object.freeze({ databaseURL, key, parse, read, readParking: () => read(parkingCatalog, 'parking') });
 })();

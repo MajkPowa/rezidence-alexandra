@@ -7,14 +7,14 @@
   <meta name="referrer" content="strict-origin">
   <meta name="firebase-web-api-key" content="">
   <meta name="color-scheme" content="light">
-  <title>Správa bytů · Rezidence Alexandra</title>
+  <title>Správa bytů a parkování · Rezidence Alexandra</title>
   <link rel="icon" href="../assets/dumrealit/dumrealit-mark.svg">
   <link rel="stylesheet" href="../dumrealit-brand.css">
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="admin.css?v=parking20261204">
   <script defer src="../data/units.js?v=sedlacek20261126"></script>
   <script defer src="../floor-labels.js?v=podlazi20261202"></script>
-  <script defer src="../availability-source.js?v=sprava1"></script>
-  <script type="module" src="admin.js?v=auth20261202"></script>
+  <script defer src="../availability-source.js?v=parking20261204"></script>
+  <script type="module" src="admin.js?v=parking20261204"></script>
 </head>
 <body>
   <header class="mast">
@@ -34,7 +34,7 @@
         <form id="auth-form">
           <p class="overline">Rezidence Alexandra</p>
           <h1 id="login-title" tabindex="-1">Přihlášení do správy</h1>
-          <p class="intro" id="login-intro">Přehled bytů, rezervace a prodeje.</p>
+          <p class="intro" id="login-intro">Přehled bytů, parkování, rezervace a prodeje.</p>
           <label for="email">E-mail</label>
           <input id="email" name="email" type="email" inputmode="email" autocomplete="username" required maxlength="254">
           <div id="password-field"><label for="password">Heslo</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="4096" required></div>
@@ -47,8 +47,9 @@
     </section>
     <section class="desk" id="desk" aria-labelledby="desk-title" hidden>
       <div class="desk-heading"><div><p class="overline">Rezidence Alexandra</p><h1 id="desk-title" tabindex="-1">Dostupnost bytů</h1></div><a class="public-link" href="../#byty">Veřejná nabídka <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><use href="../assets/icons/alexandra.svg#arrow-up-right"></use></svg></a></div>
+      <nav class="collection-tabs" aria-label="Typ nabídky"><button type="button" data-collection="units" aria-pressed="true">Byty</button><button type="button" data-collection="parking" aria-pressed="false">Parkovací stání a garáže</button></nav>
       <div class="counts" aria-label="Filtrovat podle dostupnosti" id="counts">
-        <button type="button" data-status="all" aria-pressed="true"><span>Všechny byty</span><strong>–</strong></button>
+        <button type="button" data-status="all" aria-pressed="true"><span id="all-label">Všechny byty</span><strong>–</strong></button>
         <button type="button" data-status="available" aria-pressed="false"><span><i class="dot available"></i>Volné</span><strong>–</strong></button>
         <button type="button" data-status="reserved" aria-pressed="false"><span><i class="dot reserved"></i>Rezervované</span><strong>–</strong></button>
         <button type="button" data-status="sold" aria-pressed="false"><span><i class="dot sold"></i>Prodané</span><strong>–</strong></button>
@@ -58,13 +59,14 @@
           <label class="search-wrap"><span class="visually-hidden">Vyhledat byt podle čísla</span>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
             <input id="search" type="search" placeholder="Hledat číslo bytu" autocomplete="off"></label>
-          <label class="filter-wrap"><span class="visually-hidden">Podlaží</span><select id="floor"><option value="">Všechna podlaží</option></select></label>
+          <label class="filter-wrap" id="floor-filter"><span class="visually-hidden">Podlaží</span><select id="floor"><option value="">Všechna podlaží</option></select></label>
+          <label class="filter-wrap" id="parking-filter" hidden><span class="visually-hidden">Typ parkování</span><select id="parking-type"><option value="">Všechny typy</option><option value="outdoor">Venkovní stání</option><option value="covered">Kryté stání</option><option value="garage">Garáže</option></select></label>
           <span id="row-count" class="row-count" aria-live="polite"></span>
         </div>
         <div id="list-loading" class="list-loading" role="status"><span class="floors" aria-hidden="true"><i></i><i></i><i></i></span>Načítání dostupnosti…</div>
         <p id="list-message" class="inline-notice" role="status" hidden></p>
-        <div id="table-wrap" hidden><table><caption class="visually-hidden">Byty a jejich dostupnost</caption><thead><tr><th scope="col">Byt</th><th scope="col">Podlaží</th><th scope="col">Dispozice</th><th scope="col">Stav</th><th scope="col"><span class="visually-hidden">Změna dostupnosti</span></th></tr></thead><tbody id="rows"></tbody></table></div>
-        <div id="empty" class="empty" hidden><p>Výběru neodpovídá žádný byt.</p><button id="clear" class="secondary" type="button">Zrušit filtry</button></div>
+        <div id="table-wrap" hidden><table><caption class="visually-hidden">Byty a jejich dostupnost</caption><thead><tr><th scope="col" id="item-col">Byt</th><th scope="col" id="location-col">Podlaží</th><th scope="col" id="detail-col">Dispozice</th><th scope="col">Stav</th><th scope="col"><span class="visually-hidden">Změna dostupnosti</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div id="empty" class="empty" hidden><p id="empty-text">Výběru neodpovídá žádný byt.</p><button id="clear" class="secondary" type="button">Zrušit filtry</button></div>
         <button type="button" id="load-retry" class="secondary retry" hidden>Načíst znovu</button>
       </div>
     </section>

@@ -17,10 +17,10 @@ export const logout = () => signOut(auth);
 export const sendReset = email => sendPasswordResetEmail(auth, email, { url: 'https://www.rezidencealexandra.cz/administrace/' });
 export const canEdit = async user => (await get(ref(db, 'editors/' + user.uid))).val() === true;
 export const listenConnection = callback => onValue(ref(db, '.info/connected'), snapshot => callback(snapshot.val() === true));
-export const read = () => source.read(window.ALEXANDRA_UNITS);
+export const read = async () => Object.assign({}, ...await Promise.all([source.read(window.ALEXANDRA_UNITS), source.readParking()]));
 
 export async function saveStatus(id, status, previous) {
-  const path = ref(db, 'units/' + source.key(id));
+  const path = ref(db, (typeof id === 'number' ? 'units/' : 'parking/') + source.key(id));
   try {
     // The rules accept exactly the next revision of an existing unit.
     await set(path, { status, revision: previous.revision + 1, updatedAt: serverTimestamp() });

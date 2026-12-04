@@ -44,14 +44,13 @@
     }
   }
   async function readParking() {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 9000);
     try {
-      const response = await fetch('data/availability.json', { cache: 'no-store', signal: controller.signal });
-      if (!response.ok) return;
-      const data = await response.json();
-      if (data.parking && typeof data.parking === 'object' && !Array.isArray(data.parking)) publish('parking', cleanEntries(data.parking), data.updatedAt);
-    } finally { clearTimeout(timeout); }
+      const entries = await window.AlexandraLiveUnits.readParking();
+      const latest = Math.max(...Object.values(entries).map(entry => entry.updatedAt));
+      publish('parking', cleanEntries(entries), new Date(latest).toISOString());
+    } catch {
+      publish('parking', {}, null);
+    }
   }
   function refresh() {
     if (pending) {

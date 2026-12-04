@@ -1,7 +1,14 @@
 const $ = id => document.getElementById(id);
 const units = [...window.ALEXANDRA_UNITS].sort((a, b) => a.id - b.id);
+let parking = [];
+let collection = 'units';
+const parkingTypes = { outdoor:'Venkovní stání', covered:'Kryté stání', garage:'Garáž' };
+const currentItems = () => collection === 'parking' ? parking : units;
+const allItems = () => [...units, ...parking];
 const states = { available: 'Volný', reserved: 'Rezervovaný', sold: 'Prodaný' };
 const unitName = id => 'Byt ' + String(id).padStart(2, '0');
+const itemName = id => typeof id === 'number' ? unitName(id) : parking.find(p=>p.id===id)?.label + ' (' + id + ')';
+const meta = item => typeof item.id === 'number' ? [floorName(item.floor), item.layout] : [parkingTypes[item.type], new Intl.NumberFormat('cs-CZ').format(item.price) + ' Kč'];
 const floorName = window.AlexandraFloorLabels.label;
 const editDialog = $('edit');
 let api, user, records, stopConnection, editor, timer, toastTimer;
@@ -33,7 +40,7 @@ function loginMode(reset) {
   $('password').required = !reset;
   $('password').value = '';
   $('login-title').textContent = reset ? 'Nastavení hesla' : 'Přihlášení do správy';
-  $('login-intro').textContent = reset ? 'Na e-mail správce pošleme odkaz pro nastavení nového hesla.' : 'Přehled bytů, rezervace a prodeje.';
+  $('login-intro').textContent = reset ? 'Na e-mail správce pošleme odkaz pro nastavení nového hesla.' : 'Přehled bytů, parkování, rezervace a prodeje.';
   $('auth-mode').textContent = reset ? 'Zpět k přihlášení' : 'První přihlášení nebo zapomenuté heslo';
   busy($('auth-submit'), false, reset ? 'Poslat odkaz na e-mail' : 'Přihlásit se');
   message($('auth-message'));
@@ -68,34 +75,37 @@ $('auth-form').onsubmit = async event => {
   }
 };
 
-function countText(n) { return n === 1 ? '1 byt' : n < 5 && n > 1 ? n + ' byty' : n + ' bytů'; }
-function clearFilters() { activeFilter = 'all'; $('floor').value = ''; $('search').value = ''; }
+function countText(n) { return collection === 'parking' ? n + ' míst' : n === 1 ? '1 byt' : n < 5 && n > 1 ? n + ' byty' : n + ' bytů'; }
+function clearFilters() { activeFilter = 'all'; $('floor').value = ''; $('parking-type').value = ''; $('search').value = ''; }
 function render() {
   if (!records) return;
-  const counts = { all: units.length, available: 0, reserved: 0, sold: 0 };
-  for (const { status } of Object.values(records)) counts[status]++;
+  const items = currentItems();
+  const counts = { all: items.length, available: 0, reserved: 0, sold: 0 };
+  for (const item of items) counts[records[item.id].status]++;
   for (const button of $('counts').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.status === activeFilter));
     button.querySelector('strong').textContent = counts[button.dataset.status];
   }
   const query = $('search').value.trim().toLocaleLowerCase('cs').replace(/^byt\s*/u, '');
   const floor = Number($('floor').value);
-  const visible = units.filter(unit =>
-    (!floor || unit.floor === floor) && (activeFilter === 'all' || records[unit.id].status === activeFilter) &&
-    String(unit.id).padStart(2, '0').includes(query)
+  const type = $('parking-type').value;
+  const visible = items.filter(unit =>
+    (collection === 'parking' ? (!type || unit.type === type) : (!floor || unit.floor === floor)) &&
+    (activeFilter === 'all' || records[unit.id].status === activeFilter) &&
+    (typeof unit.id === 'number' ? String(unit.id).padStart(2, '0').includes(query) : (unit.id + ' ' + unit.label).toLocaleLowerCase('cs').includes(query))
   );
   const focused = document.activeElement?.dataset.edit;
   const rows = document.createDocumentFragment();
   for (const unit of visible) {
     const status = records[unit.id].status;
     const row = document.createElement('tr');
-    const label = document.createElement('th'); label.scope = 'row'; label.textContent = unitName(unit.id); row.append(label);
-    for (const value of [floorName(unit.floor), unit.layout]) row.insertCell().textContent = value;
+    const label = document.createElement('th'); label.scope = 'row'; label.textContent = itemName(unit.id); row.append(label);
+    for (const value of meta(unit)) row.insertCell().textContent = value;
     const pill = document.createElement('span'); pill.className = 'pill ' + status;
     const dot = document.createElement('i'); dot.className = 'dot ' + status; dot.setAttribute('aria-hidden', 'true');
     pill.append(dot, states[status]); row.insertCell().append(pill);
     const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'edit-row'; edit.dataset.edit = unit.id;
-    edit.textContent = 'Změnit'; edit.setAttribute('aria-label', 'Změnit stav bytu ' + unit.id);
+    edit.textContent = 'Změnit'; edit.setAttribute('aria-label', 'Změnit stav: ' + itemName(unit.id));
     row.insertCell().append(edit); rows.append(row);
   }
   $('rows').replaceChildren(rows);
@@ -110,6 +120,21 @@ $('counts').onclick = event => {
 };
 $('search').oninput = render;
 $('floor').onchange = render;
+$('parking-type').onchange = render;
+function switchCollection(next) {
+  if (!['units','parking'].includes(next) || writing) return;
+  collection = next; clearFilters();
+  const park = next === 'parking';
+  document.querySelectorAll('[data-collection]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.collection === next)));
+  $('desk-title').textContent = park ? 'Dostupnost parkování' : 'Dostupnost bytů';
+  $('all-label').textContent = park ? 'Všechna místa' : 'Všechny byty';
+  $('item-col').textContent = park ? 'Místo' : 'Byt'; $('location-col').textContent = park ? 'Typ' : 'Podlaží'; $('detail-col').textContent = park ? 'Cena' : 'Dispozice';
+  $('floor-filter').hidden = park; $('parking-filter').hidden = !park;
+  $('search').placeholder = park ? 'Hledat P1, G1…' : 'Hledat číslo bytu';
+  $('empty-text').textContent = park ? 'Výběru neodpovídá žádné parkovací místo.' : 'Výběru neodpovídá žádný byt.';
+  render();
+}
+document.querySelector('.collection-tabs').onclick = e => { const b=e.target.closest('[data-collection]'); if(b) switchCollection(b.dataset.collection); };
 $('clear').onclick = () => { clearFilters(); render(); $('search').focus(); };
 for (const floor of [...new Set(units.map(unit => unit.floor))].sort((a,b) => a-b)) {
   $('floor').add(new Option(floorName(floor), String(floor)));
@@ -127,12 +152,12 @@ async function load() {
   try {
     const next = await api.read();
     if (version !== readVersion) return;
-    if (!records || units.some(u => records[u.id].revision !== next[u.id].revision)) {
+    if (!records || allItems().some(u => records[u.id].revision !== next[u.id].revision)) {
       records = next; render();
     }
     notice(connected ? '' : 'Připojování ke správě. Změny půjdou uložit po připojení.');
   } catch {
-    if (version === readVersion) notice(records ? 'Aktualizace se nezdařila. Vidíte poslední načtené stavy.' : 'Přehled bytů se nepodařilo načíst.', true);
+    if (version === readVersion) notice(records ? 'Aktualizace se nezdařila. Vidíte poslední načtené stavy.' : 'Přehled dostupnosti se nepodařilo načíst.', true);
   } finally {
     if (version === readVersion) $('list-loading').hidden = true;
   }
@@ -151,17 +176,17 @@ function editControls() {
 }
 function openEditor(id) {
   if (writing) { toast('Předchozí změna ještě čeká na potvrzení serveru.'); return; }
-  const unit = units.find(u => u.id === id);
+  const unit = currentItems().find(u => u.id === id);
   if (!unit || !records?.[id]) return;
   editor = { id, previous: records[id] };
-  $('edit-title').textContent = unitName(id);
-  $('edit-meta').textContent = floorName(unit.floor) + ' · ' + unit.layout;
+  $('edit-title').textContent = itemName(id);
+  $('edit-meta').textContent = meta(unit).join(' · ');
   $('edit-form').elements.status.value = editor.previous.status;
   message($('edit-message'), connected ? '' : 'Čekáme na připojení.');
   editControls(); editDialog.showModal();
   $('choices').querySelector(':checked').focus();
 }
-$('rows').onclick = event => { const button = event.target.closest('[data-edit]'); if (button) openEditor(Number(button.dataset.edit)); };
+$('rows').onclick = event => { const button = event.target.closest('[data-edit]'); if (button) openEditor(collection === 'parking' ? button.dataset.edit : Number(button.dataset.edit)); };
 $('choices').onchange = editControls;
 $('cancel').onclick = $('edit-close').onclick = () => { if (!writing || awaitingConnection) editDialog.close(); };
 editDialog.addEventListener('cancel', event => { if (writing && !awaitingConnection) event.preventDefault(); });
@@ -189,13 +214,13 @@ $('edit-form').onsubmit = async event => {
       if (editDialog.open && editor) {
         editor.previous = result.current;
         $('edit-form').elements.status.value = result.current.status;
-        message($('edit-message'), 'Stav mezitím změnil jiný správce. Aktuálně je byt označen jako „' + states[result.current.status] + '“. Vyberte znovu.', 'error');
-      } else toast(unitName(id) + ' mezitím upravil jiný správce.');
+        message($('edit-message'), 'Stav mezitím změnil jiný správce. Aktuální stav je „' + states[result.current.status] + '“. Vyberte znovu.', 'error');
+      } else toast(itemName(id) + ' mezitím upravil jiný správce.');
     } else {
       // The server has acknowledged the update. A subsequent read supplies its timestamp.
       ++readVersion;
       records[id] = { ...previous, status, revision: previous.revision + 1 };
-      render(); editDialog.close(); toast(unitName(id) + ' · ' + states[status] + '. Změna uložena.');
+      render(); editDialog.close(); toast(itemName(id) + ' · ' + states[status] + '. Změna uložena.');
       try { localStorage.setItem('alexandra-availability-refresh', String(Date.now())); } catch { /* Optional cross-tab refresh. */ }
     }
     void load();
@@ -243,7 +268,7 @@ async function sessionChanged(account) {
     }
     return;
   }
-  showView('desk'); $('desk-title').focus({ preventScroll: true });
+  showView('desk'); switchCollection('units'); $('desk-title').focus({ preventScroll: true });
   stopConnection = api.listenConnection(online => {
     if (current !== sessionVersion) return;
     connected = online;
@@ -268,7 +293,11 @@ if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && !document
   location.replace('https://www.rezidencealexandra.cz/administrace/');
 } else {
   try {
-    api = await import('./service.js?v=auth20261202');
+    const response = await fetch('../data/parking.json', {cache:'no-cache'});
+    if (!response.ok) throw new Error('Parking catalog unavailable');
+    parking = (await response.json()).spaces;
+    if (!Array.isArray(parking) || parking.length !== 51 || new Set(parking.map(p=>p.id)).size !== 51 || !parking.every(p=>/^(P(?:[1-9]|[1-4][0-9])|G[12])$/.test(p.id) && Object.hasOwn(parkingTypes,p.type))) throw new Error('Invalid parking catalog');
+    api = await import('./service.js?v=parking20261204');
     api.watchSession(sessionChanged);
   } catch {
     $('boot-text').textContent = 'Přihlášení se nepodařilo načíst.';

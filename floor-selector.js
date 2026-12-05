@@ -332,8 +332,8 @@
   }
   function writeSelection(method, setAnchor) {
     const url = new URL(location.href);
-    if (step >= 2) url.searchParams.set('podlazi', String(activeFloor));
-    else url.searchParams.delete('podlazi');
+    window.AlexandraSelectionURL.writeView(url, 'model');
+    window.AlexandraSelectionURL.writeFilters(url, {floor: step >= 2 ? activeFloor : 'all', layout: planLayout});
     if (step === 3) url.searchParams.set('byt',String(selectedId));
     else url.searchParams.delete('byt');
     if (setAnchor) url.hash = 'vyber-v-dome';
@@ -356,7 +356,6 @@
   }
   function chooseFloor(number) {
     if (!floors.some(f => f.floor === number)) return;
-    if (step === 1) planLayout = 'all';
     if (activeFloor !== number) selectedId = null;
     activeFloor = number;
     displayStep(2,{focus:true,historyMethod:'pushState'});
@@ -379,12 +378,13 @@
   }
   function restoreSelectionFromURL() {
     if (!floors.length) return;
-    const params = new URL(location.href).searchParams;
-    const unit = units.find(item => item.id === Number(params.get('byt')));
-    const floor = floors.find(item => item.floor === Number(params.get('podlazi')));
+    const url = new URL(location.href);
+    const state = window.AlexandraSelectionURL.read(url);
+    const unit = state.view === 'model' && units.find(item => item.id === Number(url.searchParams.get('byt') === '53' ? '51' : url.searchParams.get('byt')));
+    const floor = floors.find(item => item.floor === Number(state.floor));
     activeFloor = unit?.floor || floor?.floor || 2;
     selectedId = unit?.id ?? null;
-    planLayout = 'all';
+    planLayout = unit && state.layout !== 'all' && state.layout !== unit.layout ? unit.layout : state.layout;
     roomIndex = 0;
     displayStep(unit ? 3 : floor ? 2 : 1);
   }
@@ -402,6 +402,7 @@
       planLayout = button.dataset.planLayout || 'all';
       if (!units.some(unit => unit.id === selectedId && matching(unit))) selectedId = null;
       updatePlanState();
+      writeSelection('pushState', true);
     }
   });
   root.addEventListener('change', event => {
@@ -447,11 +448,7 @@
   document.addEventListener('alexandra:inventory-change', () => {
     if (floors.length) { updatePlanState(); drawCard(); }
   });
-  document.addEventListener('alexandra:picker-start', () => {
-    if (!floors.length) return;
-    selectedId = null; planLayout = 'all';
-    displayStep(1,{historyMethod:'replaceState',anchor:false});
-  });
+  document.addEventListener('alexandra:purchase-url', restoreSelectionFromURL);
 
   async function initialize() {
     root.setAttribute('aria-busy','true');
@@ -487,7 +484,6 @@
     $('#explorer-workbench').hidden = false;
     $('.picker-steps').hidden = false;
     restoreSelectionFromURL();
-    window.addEventListener('popstate', restoreSelectionFromURL);
     window.AlexandraPicker = Object.freeze({openUnit});
     root.setAttribute('aria-busy','false');
     document.dispatchEvent(new CustomEvent('alexandra:floor-selector-ready'));

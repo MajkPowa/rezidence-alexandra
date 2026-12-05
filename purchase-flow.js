@@ -8,6 +8,8 @@
   const summary = document.querySelector('#active-filter-summary');
   const clear = document.querySelector('#clear-all-filters');
   const filters = document.querySelector('#byty .unit-filters');
+  const selection = window.AlexandraSelectionURL;
+  let restoring = false;
   function scrollCatalog() {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (list.hidden) return;
@@ -24,39 +26,47 @@
     filters.hidden = view !== 'catalog';
     describeFilters();
   }
-  function fromHash() {
+  function fromURL({scroll = true} = {}) {
     const moved = {'#projekt':'#byty', '#architektura':'#vyber-v-dome', '#interiery':'#vybaveni', '#prohlidka':'#byty'};
     if (Object.hasOwn(moved, location.hash)) {
       const url = new URL(location.href);
       url.hash = moved[location.hash];
-      history.replaceState(null, '', url);
+      selection.commit(url, 'replaceState');
       requestAnimationFrame(() => document.getElementById(url.hash.slice(1))?.scrollIntoView({block:'start'}));
     }
-    if (['#byty','#vyber-v-dome','#map-unit-card','#floor-explorer'].includes(location.hash) || !location.hash) setView('model');
-    else if (location.hash === '#cenik') { setView('catalog'); scrollCatalog(); }
+    const state = selection.read();
+    restoring = true;
+    try {
+      setView(state.view);
+      if (state.view === 'catalog') {
+        const current = catalog.snapshot().filters;
+        if (current.floor !== state.floor || current.layout !== state.layout) {
+          catalog.setFilters({floor:state.floor, layout:state.layout});
+        }
+      }
+      document.dispatchEvent(new Event('alexandra:purchase-url'));
+    } finally { restoring = false; }
+    if (scroll && state.view === 'catalog' && (!location.hash || location.hash === '#cenik' || selection.modelAnchors.includes(location.hash))) scrollCatalog();
+  }
+  function switchView(view, hash) {
+    const url = new URL(location.href);
+    if (view === 'catalog' && selection.read(url).view !== 'catalog') url.searchParams.delete('byt');
+    selection.writeView(url, view);
+    url.hash = hash;
+    selection.commit(url);
+    fromURL();
+    if (view === 'model') requestAnimationFrame(() => document.getElementById(url.hash.slice(1))?.scrollIntoView({block:'start'}));
   }
   buttons.forEach(button => button.addEventListener('click', () => {
-    setView(button.dataset.purchaseView);
-    if (button.dataset.purchaseView === 'model') document.dispatchEvent(new Event('alexandra:picker-start'));
-    const url = new URL(location.href);
-    url.hash = button.dataset.purchaseView === 'model' ? 'vyber-v-dome' : 'cenik';
-    history.replaceState(null, '', url);
-    if (button.dataset.purchaseView === 'catalog') scrollCatalog();
+    const view = button.dataset.purchaseView;
+    switchView(view, view === 'model' ? 'vyber-v-dome' : 'cenik');
   }));
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]');
-    if (!link) return;
-    if (['#byty','#vyber-v-dome','#map-unit-card','#floor-explorer'].includes(link.hash)) {
-      setView('model');
-      if (link.hash === '#byty' || link.hash === '#vyber-v-dome') document.dispatchEvent(new Event('alexandra:picker-start'));
-    }
-    else if (link.hash === '#cenik') {
+    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (selection.modelAnchors.includes(link.hash) || link.hash === '#cenik') {
       event.preventDefault();
-      setView('catalog');
-      if (location.hash !== '#cenik') {
-        const url = new URL(location.href); url.hash = 'cenik'; history.pushState(null, '', url);
-      }
-      scrollCatalog();
+      switchView(link.hash === '#cenik' ? 'catalog' : 'model', link.hash);
     }
   });
   function describeFilters() {
@@ -78,8 +88,20 @@
     document.querySelector('[data-layout="all"]').focus({preventScroll:true});
   });
   document.addEventListener('alexandra:show-picker', () => setView('model'));
-  window.addEventListener('hashchange', fromHash);
-  window.addEventListener('popstate', fromHash);
-  document.addEventListener('alexandra:catalog-change', describeFilters);
-  setView('model'); fromHash(); describeFilters();
+  window.addEventListener('hashchange', () => fromURL());
+  window.addEventListener('popstate', () => fromURL());
+  document.addEventListener('alexandra:catalog-change', () => {
+    describeFilters();
+    if (restoring || document.querySelector('#byty').dataset.purchaseMode !== 'catalog') return;
+    const state = catalog.snapshot().filters;
+    const previous = selection.read();
+    if (previous.floor === state.floor && previous.layout === state.layout) return;
+    const url = new URL(location.href);
+    selection.writeView(url,'catalog');
+    selection.writeFilters(url,state);
+    url.searchParams.delete('byt');
+    url.hash = 'cenik';
+    selection.commit(url);
+  });
+  fromURL();
 })();

@@ -28,7 +28,8 @@
   }
   function areasHTML(unit) {
     const details = get(unit);
-    return `<div><dt>Balkon</dt><dd>${featureArea(details.balconyArea, 'balcony')}</dd></div><div><dt>Sklep</dt><dd>${featureArea(details.cellarArea, 'cellar')}</dd></div>`;
+    const cellarLabel = details.cellarIncluded === true ? 'Sklep (součástí ceny bytu)' : 'Sklep';
+    return `<div><dt>Balkon</dt><dd>${featureArea(details.balconyArea, 'balcony')}</dd></div><div><dt>${cellarLabel}</dt><dd>${featureArea(details.cellarArea, 'cellar')}</dd></div>`;
   }
   const includedEquipment = [
     'Vinylová podlaha v dubovém dekoru.',

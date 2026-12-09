@@ -348,6 +348,7 @@ body.dr-brand #unit-dialog #unit-dialog-title { margin: 0 0 7px; font-size: clam
 .detail-floor-plan { display: block; width: 100%; height: auto; }
 .detail-floor-plan [data-detail-neighbor] { cursor: pointer; --bay: var(--color-status-unknown); }
 .detail-floor-plan [data-status="available"] { --bay: var(--color-status-available); }
+.detail-floor-plan [data-status="in_negotiation"] { --bay: #315d8b; }
 .detail-floor-plan [data-status="reserved"] { --bay: var(--color-status-reserved); }
 .detail-floor-plan [data-status="sold"] { --bay: var(--color-status-sold); }
 .detail-floor-shape { fill: var(--bay); fill-opacity: .18; stroke: var(--bay); stroke-width: 1; vector-effect: non-scaling-stroke; }

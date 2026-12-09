@@ -10,11 +10,11 @@
   <title>Správa bytů a parkování · Rezidence Alexandra</title>
   <link rel="icon" href="../assets/dumrealit/dumrealit-mark.svg">
   <link rel="stylesheet" href="../dumrealit-brand.css">
-  <link rel="stylesheet" href="admin.css?v=parking20261204">
+  <link rel="stylesheet" href="admin.css?v=jednani20261209">
   <script defer src="../data/units.js?v=sedlacek20261126"></script>
   <script defer src="../floor-labels.js?v=podlazi20261202"></script>
-  <script defer src="../availability-source.js?v=parking20261204"></script>
-  <script type="module" src="admin.js?v=parking20261204"></script>
+  <script defer src="../availability-source.js?v=jednani20261209"></script>
+  <script type="module" src="admin.js?v=jednani20261209"></script>
 </head>
 <body>
   <header class="mast">
@@ -48,9 +48,10 @@
     <section class="desk" id="desk" aria-labelledby="desk-title" hidden>
       <div class="desk-heading"><div><p class="overline">Rezidence Alexandra</p><h1 id="desk-title" tabindex="-1">Dostupnost bytů</h1></div><a class="public-link" href="../#byty">Veřejná nabídka <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><use href="../assets/icons/alexandra.svg#arrow-up-right"></use></svg></a></div>
       <nav class="collection-tabs" aria-label="Typ nabídky"><button type="button" data-collection="units" aria-pressed="true">Byty</button><button type="button" data-collection="parking" aria-pressed="false">Parkovací stání a garáže</button></nav>
-      <div class="counts" aria-label="Filtrovat podle dostupnosti" id="counts">
+      <div class="counts" aria-label="Filtrovat podle dostupnosti" id="counts" data-collection="units">
         <button type="button" data-status="all" aria-pressed="true"><span id="all-label">Všechny byty</span><strong>–</strong></button>
         <button type="button" data-status="available" aria-pressed="false"><span><i class="dot available"></i>Volné</span><strong>–</strong></button>
+        <button type="button" data-status="in_negotiation" aria-pressed="false"><span><i class="dot in_negotiation"></i>V jednání</span><strong>–</strong></button>
         <button type="button" data-status="reserved" aria-pressed="false"><span><i class="dot reserved"></i>Rezervované</span><strong>–</strong></button>
         <button type="button" data-status="sold" aria-pressed="false"><span><i class="dot sold"></i>Prodané</span><strong>–</strong></button>
       </div>
@@ -77,6 +78,7 @@
       <p class="intro" id="edit-meta"></p>
       <fieldset id="choices"><legend>Stav na webu</legend>
         <label><i class="dot available"></i>Volný<input type="radio" name="status" value="available" required></label>
+        <label id="negotiation-choice"><i class="dot in_negotiation"></i>V jednání<input type="radio" name="status" value="in_negotiation"></label>
         <label><i class="dot reserved"></i>Rezervovaný<input type="radio" name="status" value="reserved"></label>
         <label><i class="dot sold"></i>Prodaný<input type="radio" name="status" value="sold"></label>
       </fieldset>

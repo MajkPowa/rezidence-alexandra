@@ -52,6 +52,7 @@ input:not([type=radio]), select { min-height: 46px; border: 1px solid #aaa9ac; p
 .desk-heading .overline { margin-bottom: 6px; }
 .public-link { display: inline-flex; gap: 7px; align-items: center; color: var(--dr-ink); font-size: 13px; font-weight: 650; text-underline-offset: 4px; padding-block: 10px; white-space: nowrap; }
 .counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; }
+@media (min-width: 721px) { .counts[data-collection=units] { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .counts button { text-align: left; background: white; border: 1px solid var(--dr-line); border-radius: 8px; padding: 16px 19px; }
 .counts button[aria-pressed=true] { border-color: var(--dr-ink); box-shadow: inset 0 -3px var(--dr-ink); }
 .counts button:hover { border-color: #888; }
@@ -59,9 +60,9 @@ input:not([type=radio]), select { min-height: 46px; border: 1px solid #aaa9ac; p
 .counts span { font-size: 13px; color: var(--dr-muted); font-weight: 600; }
 .counts strong { display: block; font-size: 30px; letter-spacing: -.055em; font-weight: 650; line-height: 1.25; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; display: inline-block; }
-.dot.available { background: #347449; } .dot.reserved { background: #9c6516; } .dot.sold { background: #92515a; }
+.dot.available { background: #347449; } .dot.in_negotiation { background: #4f78a3; } .dot.reserved { background: #9c6516; } .dot.sold { background: #92515a; }
 .pill { font-size: 12px; font-weight: 650; border-radius: 4px; padding: 3px 8px; }
-.pill.available { color: #2b623b; background: #e9f2ea; } .pill.reserved { color: #74490e; background: #fbf0d9; } .pill.sold { color: #7a3845; background: #f5e8eb; }
+.pill.available { color: #2b623b; background: #e9f2ea; } .pill.in_negotiation { color: #315d8b; background: #e6eff9; } .pill.reserved { color: #74490e; background: #fbf0d9; } .pill.sold { color: #7a3845; background: #f5e8eb; }
 .list-panel { border: 1px solid var(--dr-line); border-radius: 10px; background: white; overflow: clip; }
 .tools { padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .search-wrap { position: relative; width: min(100%, 260px); }

@@ -2,6 +2,7 @@
   'use strict';
   const statuses = {
     available: { key: 'available', label: 'Dostupný', shortLabel: 'Dostupný' },
+    in_negotiation: { key: 'in_negotiation', label: 'V jednání', shortLabel: 'V jednání' },
     reserved: { key: 'reserved', label: 'Rezervovaný', shortLabel: 'Rezervovaný' },
     sold: { key: 'sold', label: 'Prodáno', shortLabel: 'Prodáno' },
     unknown: { key: 'unknown', label: 'Dostupnost se ověřuje', shortLabel: 'Neověřeno' }

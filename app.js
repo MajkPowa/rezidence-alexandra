@@ -123,7 +123,7 @@
   function snapshot() { return { filters: { ...state }, filteredIds: filteredUnits().map(unit => unit.id), savedIds: [...saved] }; }
   function setFilters(patch = {}) {
     if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return snapshot();
-    const allowed = { layout: ['all', '1+kk', '2+kk', '2,5+kk'], floor: ['all', '1', '2', '3', '4', '5', '6'], area: ['all', 'small', 'medium', 'large'], status: ['all', 'available', 'reserved', 'sold'], sort: ['floor', 'price-up', 'price-down', 'area-up', 'area-down'] };
+    const allowed = { layout: ['all', '1+kk', '2+kk', '2,5+kk'], floor: ['all', '1', '2', '3', '4', '5', '6'], area: ['all', 'small', 'medium', 'large'], status: ['all', 'available', 'in_negotiation', 'reserved', 'sold'], sort: ['floor', 'price-up', 'price-down', 'area-up', 'area-down'] };
     let filterChanged = false;
     Object.entries(allowed).forEach(([key, values]) => {
       if (!Object.prototype.hasOwnProperty.call(patch, key)) return;

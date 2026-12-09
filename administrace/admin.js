@@ -5,7 +5,7 @@ let collection = 'units';
 const parkingTypes = { outdoor:'Venkovní stání', covered:'Kryté stání', garage:'Garáž' };
 const currentItems = () => collection === 'parking' ? parking : units;
 const allItems = () => [...units, ...parking];
-const states = { available: 'Volný', reserved: 'Rezervovaný', sold: 'Prodaný' };
+const states = { available: 'Volný', in_negotiation: 'V jednání', reserved: 'Rezervovaný', sold: 'Prodaný' };
 const unitName = id => 'Byt ' + String(id).padStart(2, '0');
 const itemName = id => typeof id === 'number' ? unitName(id) : parking.find(p=>p.id===id)?.label + ' (' + id + ')';
 const meta = item => typeof item.id === 'number' ? [floorName(item.floor), item.layout] : [parkingTypes[item.type], new Intl.NumberFormat('cs-CZ').format(item.price) + ' Kč'];
@@ -80,7 +80,7 @@ function clearFilters() { activeFilter = 'all'; $('floor').value = ''; $('parkin
 function render() {
   if (!records) return;
   const items = currentItems();
-  const counts = { all: items.length, available: 0, reserved: 0, sold: 0 };
+  const counts = { all: items.length, available: 0, in_negotiation: 0, reserved: 0, sold: 0 };
   for (const item of items) counts[records[item.id].status]++;
   for (const button of $('counts').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.status === activeFilter));
@@ -125,6 +125,10 @@ function switchCollection(next) {
   if (!['units','parking'].includes(next) || writing) return;
   collection = next; clearFilters();
   const park = next === 'parking';
+  $('counts').dataset.collection = next;
+  $('counts').querySelector('[data-status="in_negotiation"]').hidden = park;
+  $('negotiation-choice').hidden = park;
+  $('negotiation-choice').querySelector('input').disabled = park;
   document.querySelectorAll('[data-collection]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.collection === next)));
   $('desk-title').textContent = park ? 'Dostupnost parkování' : 'Dostupnost bytů';
   $('all-label').textContent = park ? 'Všechna místa' : 'Všechny byty';
@@ -199,7 +203,7 @@ $('edit-form').onsubmit = async event => {
   if (!editor || writing || !connected) return;
   const { id, previous } = editor;
   const status = selectedStatus();
-  if (status === previous.status || !Object.hasOwn(states, status)) return;
+  if (status === previous.status || !Object.hasOwn(states, status) || (typeof id !== 'number' && status === 'in_negotiation')) return;
   const session = sessionVersion;
   writing = true; awaitingConnection = false; editControls(); message($('edit-message'), 'Čekáme na potvrzení uložení.');
   const slow = setTimeout(() => {

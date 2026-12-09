@@ -151,7 +151,7 @@
   }
 
   function availabilityCounts(list) {
-    const counts = {available:0, reserved:0, sold:0};
+    const counts = {available:0, in_negotiation:0, reserved:0, sold:0};
     for (const unit of list) {
       const key = status(unit).key;
       if (Object.hasOwn(counts, key)) counts[key]++;
@@ -160,6 +160,7 @@
   }
   const stateWords = {
     available: ['dostupný', 'dostupné', 'dostupných'],
+    in_negotiation: ['v jednání', 'v jednání', 'v jednání'],
     reserved: ['rezervovaný', 'rezervované', 'rezervovaných'],
     sold: ['prodaný', 'prodané', 'prodaných']
   };

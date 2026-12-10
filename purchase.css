@@ -1,5 +1,5 @@
 /* Direct purchase flow: one catalog, one source of availability and explicit scope of supply. */
-:root { --status-available:#386745; --status-reserved:#916218; --status-sold:#92483f; --status-unknown:#687469; }
+:root { --status-available:#386745; --status-in_negotiation:#315d8b; --status-reserved:#916218; --status-sold:#92483f; --status-unknown:#687469; }
 #byty,#cenik,#parkovani,#vybaveni,#financovani,#vyber-v-dome { scroll-margin-top:calc(var(--header-height) + 24px); }
 .home-page .desktop-nav { gap:clamp(12px,1.5vw,26px); }
 .home-page .header-contact { gap:12px; }
@@ -115,12 +115,14 @@
 .parking-space { cursor:pointer; }
 .parking-space circle { fill:#f4f3ed;stroke:var(--status-unknown);stroke-width:4;vector-effect:non-scaling-stroke; }
 .parking-space[data-status=available] circle { fill:#dcebd6;stroke:var(--status-available); }
+.parking-space[data-status=in_negotiation] circle { fill:#e6eff9;stroke:var(--status-in_negotiation); }
 .parking-space[data-status=reserved] circle { fill:#f3e5c9;stroke:var(--status-reserved); }
 .parking-space[data-status=sold] circle { fill:#f2dad3;stroke:var(--status-sold); }
 .parking-space[aria-pressed=true] circle,.parking-space:focus circle { stroke:#17291f;stroke-width:6;fill:#e2debd; }
 .parking-space[aria-disabled=true] { cursor:default; }
 .parking-space polygon { fill:var(--status-unknown);fill-opacity:.27;stroke:var(--status-unknown);stroke-width:3;vector-effect:non-scaling-stroke; }
 .parking-space[data-status=available] polygon { fill:var(--status-available);stroke:var(--status-available); }
+.parking-space[data-status=in_negotiation] polygon { fill:var(--status-in_negotiation);stroke:var(--status-in_negotiation); }
 .parking-space[data-status=reserved] polygon { fill:var(--status-reserved);stroke:var(--status-reserved); }
 .parking-space[data-status=sold] polygon { fill:var(--status-sold);stroke:var(--status-sold); }
 .parking-space[aria-pressed=true] polygon,.parking-space:focus polygon { stroke:#111;stroke-width:5;fill-opacity:.5; }

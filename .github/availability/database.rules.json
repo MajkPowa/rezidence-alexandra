@@ -32,7 +32,7 @@
         ".write": "auth != null && root.child('editors').child(auth.uid).val() === true && data.exists() && newData.exists()",
         ".validate": "newData.hasChildren(['status','revision','updatedAt']) && newData.child('status').val() !== data.child('status').val()",
         "status": {
-          ".validate": "newData.val() === 'available' || newData.val() === 'reserved' || newData.val() === 'sold'"
+          ".validate": "newData.val() === 'available' || newData.val() === 'reserved' || newData.val() === 'sold' || newData.val() === 'in_negotiation'"
         },
         "revision": {
           ".validate": "newData.isNumber() && newData.val() === data.val() + 1"

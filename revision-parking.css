@@ -44,6 +44,7 @@ body.reference-redesign .parking-facts .parking-dimensions{grid-column:1/-1}
 /* The drawings supply the bay outlines and numbers. Dots show live availability. */
 #parking-map .parking-space { --bay-status: var(--status-unknown); }
 #parking-map .parking-space[data-status=available] { --bay-status: var(--status-available); }
+#parking-map .parking-space[data-status=in_negotiation] { --bay-status: var(--status-in_negotiation); }
 #parking-map .parking-space[data-status=reserved] { --bay-status: var(--status-reserved); }
 #parking-map .parking-space[data-status=sold] { --bay-status: var(--status-sold); }
 #parking-map .parking-bay {

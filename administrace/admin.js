@@ -126,9 +126,6 @@ function switchCollection(next) {
   collection = next; clearFilters();
   const park = next === 'parking';
   $('counts').dataset.collection = next;
-  $('counts').querySelector('[data-status="in_negotiation"]').hidden = park;
-  $('negotiation-choice').hidden = park;
-  $('negotiation-choice').querySelector('input').disabled = park;
   document.querySelectorAll('[data-collection]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.collection === next)));
   $('desk-title').textContent = park ? 'Dostupnost parkování' : 'Dostupnost bytů';
   $('all-label').textContent = park ? 'Všechna místa' : 'Všechny byty';
@@ -203,7 +200,7 @@ $('edit-form').onsubmit = async event => {
   if (!editor || writing || !connected) return;
   const { id, previous } = editor;
   const status = selectedStatus();
-  if (status === previous.status || !Object.hasOwn(states, status) || (typeof id !== 'number' && status === 'in_negotiation')) return;
+  if (status === previous.status || !Object.hasOwn(states, status)) return;
   const session = sessionVersion;
   writing = true; awaitingConnection = false; editControls(); message($('edit-message'), 'Čekáme na potvrzení uložení.');
   const slow = setTimeout(() => {

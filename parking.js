@@ -15,7 +15,7 @@
   const validType = value => typeof value==='string' && Object.prototype.hasOwnProperty.call(types,value);
   const icon = () => window.AlexandraIcons?.svg('arrow-up-right') || '';
   let data, selectedId=null, activeType='all';
-  const parkingLabels = { available:'Volné', reserved:'Rezervované', sold:'Prodané', unknown:'Stav nepotvrzen' };
+  const parkingLabels = { available:'Volné', in_negotiation:'V jednání', reserved:'Rezervované', sold:'Prodané', unknown:'Stav nepotvrzen' };
   function status(space) {
     const key = window.AlexandraInventory?.parkingStatus(space.id).key || 'unknown';
     return {key, label:parkingLabels[key]};

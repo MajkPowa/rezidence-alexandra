@@ -51,8 +51,7 @@ input:not([type=radio]), select { min-height: 46px; border: 1px solid #aaa9ac; p
 .desk-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
 .desk-heading .overline { margin-bottom: 6px; }
 .public-link { display: inline-flex; gap: 7px; align-items: center; color: var(--dr-ink); font-size: 13px; font-weight: 650; text-underline-offset: 4px; padding-block: 10px; white-space: nowrap; }
-.counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; }
-@media (min-width: 721px) { .counts[data-collection=units] { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; }
 .counts button { text-align: left; background: white; border: 1px solid var(--dr-line); border-radius: 8px; padding: 16px 19px; }
 .counts button[aria-pressed=true] { border-color: var(--dr-ink); box-shadow: inset 0 -3px var(--dr-ink); }
 .counts button:hover { border-color: #888; }

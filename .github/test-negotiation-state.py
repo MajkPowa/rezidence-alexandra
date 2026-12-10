@@ -1,4 +1,4 @@
-"""Synthetic apartment-state UI tests. No authentication or production writes.
+"""Synthetic apartment and parking-state UI tests. No authentication or production writes.
 Run from repo root: python .github/test-negotiation-state.py
 """
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -78,11 +78,27 @@ try:
                 assert adm.locator('#rows tr').count() == 1
                 assert adm.locator('#rows tr .pill').inner_text() == 'V jednání'
                 adm.locator('[data-collection="parking"]').click()
-                assert not adm.locator('#counts [data-status="in_negotiation"]').is_visible()
+                assert adm.locator('#counts [data-status="in_negotiation"]').is_visible()
+                assert adm.locator('#counts [data-status="in_negotiation"] strong').inner_text() == '0'
+                for parking_id in ('P1', 'G1'):
+                    adm.locator(f'#rows [data-edit="{parking_id}"]').click()
+                    assert adm.locator('#negotiation-choice').is_visible()
+                    assert adm.locator('#choices [value="in_negotiation"]').is_enabled()
+                    adm.locator('#choices [value="in_negotiation"]').check()
+                    adm.locator('#save').click()
+                    adm.locator('#edit').wait_for(state='hidden')
+                assert adm.locator('#counts [data-status="in_negotiation"] strong').inner_text() == '2'
+                adm.locator('#counts [data-status="in_negotiation"]').click()
+                assert adm.locator('#rows tr').count() == 2
+                assert adm.locator('#rows tr .pill').all_inner_texts() == ['V jednání','V jednání']
                 adm.locator('#rows [data-edit="P1"]').click()
-                assert not adm.locator('#negotiation-choice').is_visible()
-                assert adm.locator('#choices [value="in_negotiation"]').is_disabled()
-                adm.locator('#cancel').click()
+                assert adm.locator('#choices [value="in_negotiation"]').is_checked()
+                adm.locator('#choices [value="reserved"]').check()
+                adm.locator('#save').click()
+                adm.locator('#edit').wait_for(state='hidden')
+                assert adm.locator('#counts [data-status="in_negotiation"] strong').inner_text() == '1'
+                assert adm.locator('#rows tr').count() == 1
+                assert adm.locator('#rows [data-edit="G1"]').is_visible()
                 adm.locator('[data-collection="units"]').click()
                 assert adm.locator('#counts [data-status="in_negotiation"]').is_visible()
                 # Public read of the synthetic new state. No production state changes.
@@ -105,9 +121,29 @@ try:
                 assert 'V jednání' in page.locator('#unit-dialog .detail-heading .status-badge').inner_text()
                 assert page.locator('#inquire-unit').is_visible()  # Existing inquiry behaviour is unchanged.
                 assert 'V jednání' in page.locator('#unit-dialog [data-detail-neighbor="44"]').get_attribute('aria-label')
+                # Both parking types use the same live parser and presentation while other rows remain available.
+                park_records['P1']=entry('in_negotiation')
+                park_records['G1']=entry('in_negotiation')
+                park_records['P2']=entry('reserved')
+                park_records['P3']=entry('sold')
+                for parking_id in ('P1','G1'):
+                    public=context.new_page()
+                    public.on('pageerror', lambda err: errors.append(str(err)))
+                    public.goto(base+f'?parkovani={parking_id}#parkovani', wait_until='domcontentloaded')
+                    public.wait_for_function(f"window.AlexandraInventory?.parkingStatus('{parking_id}').key==='in_negotiation'")
+                    bay=public.locator(f'#parking-map [data-parking-id="{parking_id}"]')
+                    assert bay.get_attribute('data-status')=='in_negotiation'
+                    assert 'V jednání' in bay.get_attribute('aria-label')
+                    assert bay.locator('.parking-bay').evaluate('(el)=>getComputedStyle(el).fill')=='rgb(49, 93, 139)'
+                    assert public.locator('#parking-detail .status-badge').inner_text()=='V jednání'
+                    assert 'V jednání' in public.locator('.parking-legend').inner_text()
+                    assert public.locator('#parking-detail [data-parking-inquiry]').inner_text().startswith('Ověřit možnosti parkování')
+                    public.close()
                 assert not errors, errors
-                print(f'PASS {width}px: admin edit, counts/filter, parking unchanged, public floor, list, detail, existing CTA')
+                print(f'PASS {width}px: admin apartment/parking/garage edit and filtering, parking map, color, detail, legend, existing CTA, apartment floor/list/detail')
                 unit_records['byt44']=entry()
+                for parking_id in ('P1','G1','P2','P3'):
+                    park_records[parking_id]=entry()
                 context.close()
         finally:
             browser.close()

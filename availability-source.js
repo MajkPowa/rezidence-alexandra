@@ -1,13 +1,11 @@
 (() => {
   'use strict';
   const databaseURL = 'https://rezidence-alexandra-sprava-default-rtdb.europe-west1.firebasedatabase.app';
-  const parkingStates = ['available', 'reserved', 'sold'];
-  const unitStates = [...parkingStates, 'in_negotiation'];
+  const states = ['available', 'in_negotiation', 'reserved', 'sold'];
   const key = id => typeof id === 'number' ? 'byt' + String(id).padStart(2, '0') : id;
   const parkingCatalog = [...Array.from({length:49}, (_, i) => ({id:'P'+(i+1)})), {id:'G1'}, {id:'G2'}];
 
   function parse(data, catalog, collection = 'units') {
-    const states = collection === 'parking' ? parkingStates : unitStates;
     if (!data || !catalog?.length) throw new Error('Byty nejsou k dispozici.');
     const records = {};
     for (const { id } of catalog) {

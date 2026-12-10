@@ -49,8 +49,15 @@ assert.equal((await db(path, 'PUT', statusChange('reserved',5), editor.idToken))
 assert.equal((await db(path, 'PUT', statusChange('available',6), editor.idToken)).status,200);
 const parkingPath = 'parking/' + testId;
 assert.equal((await db(parkingPath,'PUT',initial,'owner')).status,200);
-assert.equal((await db(parkingPath,'PUT',statusChange('in_negotiation',2),editor.idToken)).status,401);
-assert.equal((await db(parkingPath,'PUT',statusChange('reserved',2),editor.idToken)).status,200);
+assert.equal((await db(parkingPath,'PUT',statusChange('in_negotiation',2))).status,401);
+assert.equal((await db(parkingPath,'PUT',statusChange('in_negotiation',2),reader.idToken)).status,401);
+assert.equal((await db(parkingPath,'PUT',statusChange('in_negotiation',2),editor.idToken)).status,200);
+assert.equal((await (await db(parkingPath)).json()).status,'in_negotiation');
+assert.equal((await db(parkingPath,'PUT',statusChange('reserved',2),editor.idToken)).status,401);
+assert.equal((await db(parkingPath,'PUT',statusChange('invalid',3),editor.idToken)).status,401);
+assert.equal((await db(parkingPath,'PUT',statusChange('reserved',3),editor.idToken)).status,200);
+assert.equal((await db(parkingPath,'PUT',statusChange('sold',4),editor.idToken)).status,200);
+assert.equal((await db(parkingPath,'PUT',statusChange('available',5),editor.idToken)).status,200);
 await db(parkingPath,'DELETE',undefined,'owner');
 await db(path,'DELETE',undefined,'owner');
 console.log('Rules verified: authorized change, public read, role isolation, approved states, server time and concurrent revision.');
